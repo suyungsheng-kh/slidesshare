@@ -35,7 +35,7 @@ header p{color:var(--soft)}
 #tabs [aria-pressed=true] .on{fill:#ffc933;stroke:#ffc933}
 </style>
 <header><div class="wrap">
-  <div><h1>走地圖拿最多</h1><p>從家走到旗子，只能向右或向上。把經過的數字加起來，越大越好。</p></div>
+  <div><h1>走地圖拿最多</h1><p>從家走到旗子，只能向右或向上。把經過的數字加起來，越大越好。</p><a id="toquiz" href="#quiz">上課前後，各做一次 3 題小測驗</a></div>
   <nav id="tabs" aria-label="選擇地圖大小"></nav>
 </div></header>
 
@@ -104,6 +104,25 @@ header p{color:var(--soft)}
 #use .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px 36px}
 #use h3{font-size:20px;font-weight:900;line-height:1.4}
 </style>
+<style>
+#toquiz{display:inline-block;font-weight:700;color:var(--ink);text-underline-offset:4px;padding-block:4px}#toquiz:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+#quiz{padding-block:clamp(28px,4vw,56px);scroll-margin-top:8px}
+#quiz h2{font-weight:900;font-size:clamp(24px,2.6vw,34px);line-height:1.25}
+#quiz .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,340px);gap:22px clamp(20px,4vw,56px);align-items:start}#qtop{display:contents}#qtop>div,#qbox{grid-column:1}#qmap{grid-column:2;grid-row:1/span 2;position:sticky;top:20px}
+#qtop p{max-width:40em;margin-top:8px}#qmap{width:100%;height:auto;display:block}#qmap text{font:600 30px Fredoka,"Noto Sans TC",sans-serif;fill:var(--ink)}
+#qwhen{margin-top:14px}#qwhen button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#qbox fieldset{border:0;margin:0 0 26px;padding:0;max-width:46em}#qbox legend{font-weight:700;font-size:clamp(18px,1.6vw,21px);line-height:1.55;padding:0;margin-bottom:10px}
+#qbox label{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:start;border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer;line-height:1.55}
+#qbox label:has(:checked){border-color:var(--blue);background:var(--bluebg)}#qbox label:has(:focus-visible){outline:4px solid var(--blue);outline-offset:1px}#qbox input{width:20px;height:20px;margin:4px 0 0;accent-color:var(--blue)}
+#qbox .bad{color:var(--red);font-weight:700;margin-bottom:10px}#qbox .sheet{font:600 clamp(24px,2.6vw,34px)/1.4 Fredoka,"Noto Sans TC",sans-serif;margin-block:6px 10px}
+#qbox .res{border-top:2px solid var(--line);padding-block:16px;max-width:46em;display:grid;gap:6px;justify-items:start}#qbox .res h3{font-size:19px;line-height:1.5}#qbox .yes{color:var(--ok);font-weight:700}#qbox .no{color:var(--red);font-weight:700}
+@media(max-width:679px){#quiz .wrap{grid-template-columns:minmax(0,1fr)}#qmap{grid-column:1;grid-row:auto;position:static;max-width:220px}}
+</style>
+<section id="quiz"><div class="wrap">
+  <div id="qtop"><div><h2>小測驗：看看自己進步多少</h2><p>同樣的 3 題，上課前做一次，全部學完再做一次。機器人從家走到旗子，只能向右或向上，走到哪一格就拿走那格的金幣。題目都用這張地圖。</p><div id="qwhen" class="row" role="group" aria-label="選擇測驗時間"><button data-w="pre">課前</button><button data-w="post">課後</button></div></div>
+  <svg id="qmap" viewBox="0 0 316 316" role="img"></svg></div>
+  <div id="qbox" aria-live="polite"></div>
+</div></section>
 <section id="sum"><div class="wrap">
   <h2>每一關只多學一件事</h2>
   <ol>
@@ -166,6 +185,7 @@ header p{color:var(--soft)}
   <div><h3>看解說</h3><p>按「下一步」，或用鍵盤的 ← → 換步驟。看到問題先自己想：有的要填數字，有的要點地圖上的格子。答錯會有提示，答對才能往下走。答錯兩次，就可以按「公布答案」。</p></div>
   <div><h3>換你挑戰</h3><p>點藍色格子往前走，走錯可以退一步。星星只記在這台電腦，換電腦要重新拿。</p></div>
   <div><h3>寫程式</h3><p>選好空格再按「執行」。算錯的格子會變紅色，看提示找出要改的積木。3×3 和 4×4 每次的地圖大小都不一樣。</p></div>
+  <div><h3>小測驗</h3><p>課前交卷後只會看到自己選了什麼，不會公布對錯。課後交卷才會顯示兩次的成績和解說。</p></div>
   <div><h3>和同學比賽</h3><p>大家輸入同一個題號，就會看到同一張地圖。各自寫下路線和加起來的數字，再走一遍，看誰拿得最多。</p></div>
 </div></section>
 
@@ -207,7 +227,8 @@ const nbr=(m,c)=>[c%m.n?c-1:-1,c>=m.n?c-m.n:-1].filter(x=>x>=0);
 const tile=(m,c,sh,big)=>{const N=nbr(m,c),w=m.w[c],a=m.d[c],two=N.length>1,v=N.map(x=>m.d[x]),B=Math.max(...v),S=Math.min(...v),sd=x=>x==c-1?'左邊':'下面',bs=sd(N[v.indexOf(B)]);
   return{a,b:{shown:sh,cur:c,q:1,cand:big===undefined?N:[big]},t:big!==undefined?`剛才挑了${bs}的 ${B}。再加上這格左上角的金幣，牌子要寫多少？`:two?'左邊和下面，挑大的，再加這格左上角的金幣。牌子要寫多少？':`這格只能從${bs}過來。${bs}的牌子，加上這格左上角的金幣，要寫多少？`,
     hint:x=>two&&x==S+w&&S!=B&&x!=B?`${S} 是比較小的那塊牌子。要挑${bs}的 ${B}。`:x==B&&x!=S+w?`${B} 是${bs}的牌子，還要加上這格的 ${w} 枚金幣。`:x==w?`${w} 只有這格的金幣，還要加上${two?'挑到的':bs+'的'}牌子。`:two&&x==v[0]+v[1]+w?'只會從其中一邊走過來，所以左邊和下面不能兩塊都加。':`先看${bs}的牌子 ${B}，再加上這格左上角的 ${w}。`}};
-const tiles=(m,cs,sh,big)=>({h:cs.length>1?'自己填填看':'紅色這格的牌子寫多少？',fill:cs.map((c,i)=>tile(m,c,[...sh,...cs.slice(0,i)],big))});
+const tiles=(m,cs,sh,big)=>({h:cs.length>1?'自己填填看':'紅色這格的牌子寫多少？',fill:cs.map((c,i)=>({...tile(m,c,[...sh,...cs.slice(0,i)],big),...(i?{t:'換下一格，用一樣的方法。牌子要寫多少？'}:{})}))});
+const quiet=(m,cs,sh)=>{const a=tiles(m,cs,sh);a.h='這格的牌子寫多少？';a.fill.forEach((f,i)=>{f.t=i?'換下一格，自己算算看。':'這次題目不寫做法。自己決定要看哪幾塊牌子，算好再輸入。';f.b={...f.b,cand:[]}});return a};
 const num=(h,t,a,hint,b)=>({h,fill:[{a,t,hint:()=>hint,b}]});
 const cell=(m,c,sh,k)=>{const n=m.n,l=m.d[c-1],u=m.d[c-n],w=m.w[c],d=m.d[c],left=l>u,big=left?c-1:c-n,B=Math.max(l,u),S=Math.min(l,u),side=left?'左邊':'下面',now=[...sh,c];
   const Q={h:'左邊還是下面？',t:`左邊的牌子寫 <b class="b">${l}</b>，下面的牌子寫 <b class="b">${u}</b>。從哪邊走過來，拿到的比較多？點地圖上的藍色格子回答。`,shown:sh,cur:c,cand:[c-1,c-n],ans:big};
@@ -268,7 +289,7 @@ const paths=n=>{const o=[],go=p=>{const c=p[p.length-1];if(c==n*n-1)return o.pus
   {h:'可是，全部看太花時間',eq:'3×3 有 6 條路<span>5×5 有 70 條路</span><span>10×10 有 48,620 條路</span>',t:'有沒有辦法「全部都考慮到」，又不用一條一條算呢？',bot:0},
   {h:'找找看，哪裡重複了？',t:'看中間這一格。從家走到這裡有兩種走法。可是走到之後，後面能走的路<b>一模一樣</b>。',cur:4,routes:[[[0,3,4],'red'],[[0,1,4],'blue']]},
   {h:'只要留下比較好的',eq:`先右再上：${w[1]} + ${w[4]} = ${w[1]+w[4]}<span class="r">先上再右：${w[3]} + ${w[4]} = ${w[3]+w[4]}</span>`,t:`後面都一樣，所以手上有 ${w[3]+w[4]} 枚，一定比有 ${w[1]+w[4]} 枚好。${w[1]+w[4]} 枚的走法可以直接丟掉，不用再往後算。`,cur:4,routes:[[[0,3,4],'red'],[[0,1,4],'gray']]},
-  {h:'每一格都這樣做',t:'不管走到哪一格，都只留下「走到這裡<b>最多</b>幾枚」。這樣等於每一條路都考慮過，卻不用一條一條算。',hl:range(1,9)}]),
+  {h:'每一格都這樣做',eq:'現在少 1 枚，走到旗子還是少 1 枚',t:'所以比較少的走法可以放心丟掉。不管走到哪一格，都只留下「走到這裡<b>最多</b>幾枚」。這樣等於每一條路都考慮過，卻不用一條一條算。',hl:range(1,9)}]),
  ...part('立牌子',[
   {h:'每格立一塊牌子',t:'把「從家走到這一格，<b>最多</b>可以拿到幾枚金幣」寫在格子中間，就像立一塊牌子。我們從家開始，一格一格算。',bot:0},
   {h:'家的牌子寫 0',t:'還沒出發，手上沒有金幣，所以是 0。',shown:[0],cur:0},
@@ -286,7 +307,8 @@ const paths=n=>{const o=[],go=p=>{const c=p[p.length-1];if(c==n*n-1)return o.pus
   {h:'還有一個問題',t:`牌子只告訴我們最多是 ${best} 枚，沒有說要走哪一條路。怎麼找出路線？4×4 那一關就會學到。`,shown:range(0,9),cur:8}])])}
 {const m=M[2],n=4,w=m.w,d=m.d,G=walk(m,1),best=d[15];let sh=[0,1,2,3,4,8,12];const a=[],b=[];
  [[5,3],[6,2],[7,2]].forEach(([c,k])=>{a.push(...cell(m,c,sh,k));sh=[...sh,c]});
- for(const c of[9,10,11,13,14,15]){b.push(...cell(m,c,sh,1));sh=[...sh,c]}
+ for(const[h,cs]of[['第三排的牌子',[9,10,11]],['最上面一排的牌子',[13,14,15]]]){const q=quiet(m,cs,sh);sh=[...sh,...cs];
+  b.push({h,eq:cs.map(c=>`<span>左邊 ${d[c-1]}、下面 ${d[c-n]}：${Math.max(d[c-1],d[c-n])} + ${w[c]} = ${d[c]}</span>`).join(''),sm:1,t:cs[2]==15?'三格都是挑大的，再加自己。最後一塊就是旗子的牌子。':'三格都是挑大的，再加自己。左邊剛算好的牌子，下一格馬上就會用到。',shown:sh,hl:cs,ask:q})}
  const all=range(0,16),q=[...m.p].reverse(),back=[];
  for(let i=0;q[i]%n&&q[i]>=n;i++){const c=q[i],l=d[c-1],u=d[c-n],left=q[i+1]==c-1,done=q.slice(0,i+1).reverse();
   back.push({h:`從 ${d[c]} 往回退，往左還是往下？`,t:`左邊是 <b class="b">${l}</b>，下面是 <b class="b">${u}</b>。當初挑了哪一個？點地圖上的藍色格子回答。`,shown:all,cur:c,cand:[c-1,c-n],ans:q[i+1],routes:[[done,'red']]},
@@ -297,7 +319,7 @@ const paths=n=>{const o=[],go=p=>{const c=p[p.length-1];if(c==n*n-1)return o.pus
   {h:'地圖變成 4×4',t:'現在有 16 個格子、20 條路。立牌子的方法完全一樣。這一關要多學一件事：<b>把路線找出來</b>。',bot:0},
   {h:'先填最下面一排',eq:line([1,2,3]),t:'只能從左邊來，所以從家開始，一路往右加。',shown:[0,1,2,3],hl:[1,2,3]},
   {h:'再填最左邊一欄',eq:line([4,8,12]),t:'只能從下面來，所以從家開始，一路往上加。',shown:[0,1,2,3,4,8,12],hl:[4,8,12]}]),
- ...part('填中間',[...a,{h:'同樣的方法，再填兩排',t:'接下來每一格都先自己算：左邊和下面挑大的，再加這格的金幣。算好再輸入。',shown:[0,1,2,3,4,5,6,7,8,12],hl:[9,10,11,13,14,15]},...b]),
+ ...part('填中間',[...a,{h:'同樣的方法，再填兩排',t:'還有兩排沒填。接下來題目不會告訴你怎麼算，要自己想。答錯了才會出現提示。',shown:[0,1,2,3,4,5,6,7,8,12],hl:[9,10,11,13,14,15]},...b]),
  ...part('倒著走',[
   {h:`最多可以拿到 ${best} 枚`,t:`旗子的牌子是 ${best}。可是要走哪一條路，才會剛好拿到 ${best} 枚呢？`,shown:all,cur:15},
   {h:'線索就在牌子上',eq:`${best} − ${w[15]} = ${d[pv]}`,t:`旗子這格有 ${w[15]} 枚金幣。${best} 減掉 ${w[15]} 是 ${d[pv]}，表示走到旗子之前，手上有 ${d[pv]} 枚。`,shown:all,cur:15},
@@ -310,6 +332,13 @@ const paths=n=>{const o=[],go=p=>{const c=p[p.length-1];if(c==n*n-1)return o.pus
   {h:'從家出發，要反過來',eq:`<span class="r">${dir.join('、')}</span>`,t:'最後一步變成第一步，「往左退」變成「往右走」，「往下退」變成「往上走」。',shown:all,routes:[[m.p,'red']],bot:15},
   {h:'加加看，對不對',eq:adds(m,m.p),t:`把這條路上的金幣加起來，真的是 ${best} 枚！`,routes:[[m.p,'red']],bot:15},
   {h:'完整的方法只有兩步',eq:'1. 從家到旗子，一格一格立牌子<span>2. 從旗子回家，往大的那邊退</span>',t:'第一步算出最多幾枚，第二步找出怎麼走。',shown:all,routes:[[m.p,'red']]}]),
+ ...part('換條件',[
+  {h:'右邊和上面的牌子要重算',t:'算牌子時，數字是往右、往上傳過去的。所以中間這格變了，只會影響<b>從它往右、往上走得到</b>的格子。其他的牌子不用動。',map:M[1],shown:range(0,9),cur:4,hl:[5,7,8],
+   ask:{h:'中間的金幣變多，還要重算哪裡？',t:'這是 3×3 的地圖。如果紅色這格的金幣變多了，它自己的牌子要重算。還有哪一塊牌子也要重算？點一格回答。',tap:[0,1,2,3,5,6,7,8],ok:[5,7,8],hint:()=>'從紅色這格往右、往上走，走不到這裡。所以這塊牌子不受影響。',b:{shown:range(0,9),cur:4}}},
+  {h:'把「挑大的」改成「挑小的」',eq:'<span class="r">左邊和下面，挑小的，再加自己</span>',t:'牌子的意思也跟著變成「走到這裡<b>最少</b>拿幾枚」。算的順序、要看哪兩塊牌子，都和原來一樣。',map:M[1],bot:0,
+   ask:{h:'改成拿越少越好呢？',t:'同一張地圖，如果目標變成金幣拿<b>越少</b>越好，立牌子的方法要改哪裡？',opt:['改從旗子開始算','左邊和下面，改挑小的','左邊和下面，兩塊都加'],a:'左邊和下面，改挑小的',hint:x=>x=='改從旗子開始算'?'機器人還是從家出發，算的順序不用改。想想看，兩塊牌子要怎麼選？':'機器人只會從其中一邊走過來，不能兩塊都加。',b:{bot:0}}},
+  {h:'左邊 3、下面 5，挑 3',eq:'3 + 4 = 7',t:'3 比 5 小，所以從左邊走過來，再加旗子的 4 枚。最少會拿 7 枚。',map:{...M[0],d:[0,5,3,7]},shown:[0,1,2,3],cur:3,cand:[2],from:2,
+   ask:{h:'試試看：拿最少是幾枚？',fill:[{a:7,t:'回到 2×2 的地圖。目標是拿越少越好，旗子的牌子要寫多少？',hint:x=>x==9?'9 是拿最多的答案。這次要挑小的那塊牌子。':x==3?'3 是左邊的牌子，還要加上旗子的 4 枚金幣。':'左邊是 3，下面是 5。先挑小的，再加上旗子的 4。',b:{shown:[0,1,2],cur:3,q:1}}]}}]),
  ...part('比一比',[
   {h:'和貪婪演算法比一比',cmp:[['貪婪演算法（只看一步）',total(m,G)],['看兩步',total(m,walk(m,2))],['立牌子',best]],t:'灰色虛線是貪婪演算法走的路，紅線是立牌子找到的路。',routes:[[m.p,'red'],[G,'gray']]},
   {h:'差別一：什麼時候做決定',t:'貪婪演算法只看眼前就決定，走了就<b>不能反悔</b>。立牌子先把每一格最好的結果都記下來，<b>最後</b>才倒著找出路線。',shown:all,routes:[[m.p,'red'],[G,'gray']]},
@@ -369,17 +398,18 @@ const paths=n=>{const o=[],go=p=>{const c=p[p.length-1];if(c==n*n-1)return o.pus
   14:tap('哪一格是看兩步看不到的？','從家出發，兩步最遠能走到三個藍色的格子。點一個<b>走三步</b>才會到、金幣又多的格子。',[1,2,3,4,5,6,7],[5],c=>c==7?`這格也要走三步，不過只有 ${w1[7]} 枚。找找看哪一格比較多。`:'這格走一步或兩步就到了，看得到。找更遠的格子。',{bot:0,hl:[2,4,6]}),
   17:num('走到中間，有幾種走法？','從家走到中間這一格，只能向右或向上。數數看，有幾種走法？',2,'可以先往右再往上，也可以先往上再往右。',{cur:4,q:1,bot:0}),
   18:opt('兩種走法，要留下哪一種？','走到中間之後，後面能走的路都一樣。那現在要留下哪一種走法？',[`先右再上：${w1[1]} + ${w1[4]}`,`先上再右：${w1[3]} + ${w1[4]}`],w1[3]>w1[1]?`先上再右：${w1[3]} + ${w1[4]}`:`先右再上：${w1[1]} + ${w1[4]}`,()=>'兩邊都加起來比一比，留下金幣多的。',{cur:4,routes:[[[0,3,4],'red'],[[0,1,4],'blue']]}),
+  19:opt('他說得對嗎？',`有人說：「先右再上，走到中間只有 ${w1[1]+w1[4]} 枚。可是先留著，後面說不定會贏。」你覺得呢？`,['對，後面可能會追上來','不對，後面怎麼走都會比較少'],'不對，後面怎麼走都會比較少',()=>`從中間出發，兩種走法後面能走的路都一樣，拿到的也一樣多。現在是 ${w1[1]+w1[4]} 枚和 ${w1[3]+w1[4]} 枚，追得上嗎？`,{cur:4,routes:[[[0,3,4],'red'],[[0,1,4],'blue']]}),
   21:num('家的牌子要寫多少？','牌子寫的是「走到這裡最多有幾枚」。現在還沒出發，家的牌子要寫多少？',0,'還沒出發，手上一枚金幣都沒有。',{cur:0,q:1}),
   24:opt('中間的大數字是什麼意思？',`這格的左上角寫 ${w1[2]}，中間寫 ${m1.d[2]}。中間的 ${m1.d[2]} 是什麼？`,['這格的金幣','走到這裡的總數'],'走到這裡的總數',()=>'這格的金幣寫在左上角。中間是牌子，再想想看。',{shown:[0,1,2],hl:[2]}),
-  44:num('全部看完，要看幾格？','全部看完有 6 條路，每條路要看 4 格。總共要看幾格？',24,'6 條路，每條 4 格，就是 6 × 4。',{shown:all(9)})},{
+  43:opt('為什麼只看旁邊兩塊就好？','算旗子的牌子時，我們只看了左邊和下面兩塊牌子，沒有從家重新算。為什麼這樣就夠了？',['旁邊兩格的金幣比較多','旁邊的牌子，已經是走到那裡的最多','旁邊兩格離旗子最近'],'旁邊的牌子，已經是走到那裡的最多',x=>x=='旁邊兩格離旗子最近'?'旗子確實只能從這兩格走來。可是，為什麼不用管更前面怎麼走？想想牌子上的數字是什麼意思。':'要看的不是左上角的金幣，是中間的牌子。牌子上的數字是什麼意思？',{shown:all(9),cur:8,cand:[7,5]})},{
   2:tiles(m2,[1,2,3],[0]),3:tiles(m2,[4,8,12],[0,1,2,3]),
-  21:num('走到旗子之前，手上有幾枚？',`旗子的牌子是 ${m2.d[15]}，旗子這格有 ${m2.w[15]} 枚金幣。還沒拿旗子這格的時候，手上有幾枚？`,m2.d[15]-m2.w[15],`用 ${m2.d[15]} 減掉旗子這格的 ${m2.w[15]}。`,{shown:all(16),cur:15}),
-  22:tap('從哪一格走過來的？',`剛才算出，走到旗子之前手上有 ${m2.d[q2[1]]} 枚。左邊和下面，哪一塊牌子寫 ${m2.d[q2[1]]}？點地圖上的格子回答。`,[14,11],[q2[1]],c=>`這塊牌子寫 ${m2.d[c]}，不是 ${m2.d[q2[1]]}。`,{shown:all(16),cur:15}),
-  37:{h:'換你走一遍',walk:m2.p,t:'照著紅線，從家走到旗子。每次點下一個格子。',ghost:1},
-  42:{...opt('2×2 的地圖，貪婪演算法拿得到最多嗎？','右邊是 5，上面是 3，貪婪演算法會走 5 那一格。這樣能拿到最多嗎？',['不能','能'],'能',()=>'兩條路最後都會走到旗子，只差在中間那一格。5 和 3，挑哪個比較好？',{bot:0,cand:[1,2]})},
-  43:tap('貪婪演算法會先走哪邊？','這張地圖寬 3、高 2。貪婪演算法只看眼前，第一步會走到哪一格？點格子回答。',[1,3],[3],()=>'這格是 1，另一格是 2。貪婪演算法會挑眼前比較大的。',{bot:0}),
-  47:opt('哪一種方法看的格子最少？','在同一張 5×5 地圖上，哪一種方法要看的格子最少？',['立牌子','全部走一遍','貪婪演算法'],'貪婪演算法',x=>x=='立牌子'?'立牌子要把每一格都算過。有一種方法只看眼前。':'全部走一遍要看 70 條路，是最多的。',{shown:all(16)}),
-  48:num('最少要用幾個硬幣？','有 50 元、10 元、5 元、1 元的硬幣。要剛好湊出 68 元，最少要用幾個？',6,'每次都先拿最大的：先拿 50 元，還剩 18 元，再拿 10 元，繼續拿下去。',{shown:all(16)})},{
+  17:num('走到旗子之前，手上有幾枚？',`旗子的牌子是 ${m2.d[15]}，旗子這格有 ${m2.w[15]} 枚金幣。還沒拿旗子這格的時候，手上有幾枚？`,m2.d[15]-m2.w[15],`用 ${m2.d[15]} 減掉旗子這格的 ${m2.w[15]}。`,{shown:all(16),cur:15}),
+  18:tap('從哪一格走過來的？',`剛才算出，走到旗子之前手上有 ${m2.d[q2[1]]} 枚。左邊和下面，哪一塊牌子寫 ${m2.d[q2[1]]}？點地圖上的格子回答。`,[14,11],[q2[1]],c=>`這塊牌子寫 ${m2.d[c]}，不是 ${m2.d[q2[1]]}。`,{shown:all(16),cur:15}),
+  33:{h:'換你走一遍',walk:m2.p,t:'照著紅線，從家走到旗子。每次點下一個格子。',ghost:1},
+  41:{...opt('2×2 的地圖，貪婪演算法拿得到最多嗎？','右邊是 5，上面是 3，貪婪演算法會走 5 那一格。這樣能拿到最多嗎？',['不能','能'],'能',()=>'兩條路最後都會走到旗子，只差在中間那一格。5 和 3，挑哪個比較好？',{bot:0,cand:[1,2]})},
+  42:tap('貪婪演算法會先走哪邊？','這張地圖寬 3、高 2。貪婪演算法只看眼前，第一步會走到哪一格？點格子回答。',[1,3],[3],()=>'這格是 1，另一格是 2。貪婪演算法會挑眼前比較大的。',{bot:0}),
+  46:opt('哪一種方法看的格子最少？','在同一張 5×5 地圖上，哪一種方法要看的格子最少？',['立牌子','全部走一遍','貪婪演算法'],'貪婪演算法',x=>x=='立牌子'?'立牌子要把每一格都算過。有一種方法只看眼前。':'全部走一遍要看 70 條路，是最多的。',{shown:all(16)}),
+  47:num('最少要用幾個硬幣？','有 50 元、10 元、5 元、1 元的硬幣。要剛好湊出 68 元，最少要用幾個？',6,'每次都先拿最大的：先拿 50 元，還剩 18 元，再拿 10 元，繼續拿下去。',{shown:all(16)})},{
   4:tap('6 號會在哪一格？','最下面一排編完了，是 1 到 5 號。接下來的 6 號，會在哪一格？點格子回答。',[5,6,7,8,9],[5],()=>'每一排都從最左邊開始編。',{idx:5}),
   8:num('號碼少了多少？','13 號的下面是 8 號。從 13 變成 8，少了多少？',5,'用 13 減 8。',{idx:25,cur:12,cand:[7]}),
   10:num('如果一排有 8 格呢？','這張地圖一排有 5 格，下面那格要減 5。換成一排有 8 格的地圖，要減多少？',8,'從這格往回數，要數完一整排，才會到正下方。',{idx:25,hl:[0,1,2,3,4]}),
@@ -718,6 +748,7 @@ $('panel').addEventListener('click',e=>{const id=e.target.closest('button')?.id;
   if(id=='play'){if(timer)stop();else{if(run==mx())run=1;timer=setInterval(()=>{if(run<mx())run++;if(run==mx())stop();draw()},L[lv][pos[lv]].run2?1500:900)}draw()}
   if(['prev','next','play','one','undo','exec','try','newq','load'].includes(id))$(id)?.focus({preventScroll:true})});
 document.addEventListener('keydown',e=>{
+  if(e.target.closest?.('#quiz'))return;
   if(e.repeat&&e.key=='Enter')return e.preventDefault();
   if(e.target.id=='ansin'){if(e.key=='Enter'&&!e.isComposing){e.preventDefault();if(!e.repeat)check();return}if(!/^Arrow(Left|Right)$/.test(e.key)||e.target.value)return}
   if(e.target.id=='num'){if(e.key=='Enter'&&!e.isComposing){e.preventDefault();load()}return}
@@ -744,6 +775,38 @@ const FULL=[
 $('tlist').innerHTML=[['寬','地圖一排有幾格。'],['高','地圖總共有幾排。'],...Object.entries(TERM)].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 $('flist').innerHTML=FULL.map((x,i)=>`<details data-f="${i}"><summary><b>${x[0]}</b><span>${x[1]}</span></summary><div></div></details>`).join('');
 document.querySelectorAll('#flist details').forEach(d=>d.addEventListener('toggle',()=>{const b=d.lastElementChild;if(d.open)b.innerHTML=`<div class="pair">${draw2(FULL[d.dataset.f][2])}${exl(FULL[d.dataset.f][3])}</div>`}));
+// 小測驗：課前、課後同樣三題；a 是正確答案，go 是答錯時建議回去看的章節
+const QM=solve([[0,2,3],[1,2,1],[1,5,1]]),QW=QM.w,QD='我不確定';
+const QZ=[
+ {q:'小明每一步都往金幣比較多的那一格走。這樣一定會拿到最多嗎？',a:1,go:[1,'看兩步'],
+  o:['一定會，每一步都拿比較多，加起來就最多','不一定，現在比較少的那格，後面可能有更多金幣','不一定，因為每條路要走的步數不一樣','一定不會，每一步都要往金幣少的那格走',QD],
+  w:`小明會走右、右、上、上，拿到 ${total(QM,greedy(QM))} 枚：${adds(QM,greedy(QM)).split(' = ')[0]}。可是走右、上、上、右，可以拿到 ${QM.d[8]} 枚：${adds(QM,QM.p).split(' = ')[0]}。只看眼前，就看不到後面的 5。`},
+ {q:`走到正中間那格，有兩種走法。先右再上，手上有 ${QW[1]+QW[4]} 枚；先上再右，手上有 ${QW[3]+QW[4]} 枚。${QW[3]+QW[4]} 枚的走法，可以直接丟掉不算嗎？`,a:2,go:[1,'全部看'],
+  o:['不行，它走到後面可能會追上來','不行，一定要把每條路都走完才知道','可以，後面能走的路都一樣，它追不上來','可以，因為它走的路比較遠',QD],
+  w:`從正中間出發，兩種走法後面能走的路一模一樣，拿到的也一樣多。現在少 1 枚，走到旗子還是少 1 枚，所以可以放心丟掉。`},
+ {q:'規則改成「金幣拿越少越好」，而且地圖可能會換。哪一種做法，一定找得到最少的走法？',a:0,go:[2,'換條件'],
+  o:['每一格都記下走到那裡最少幾枚，兩個方向挑小的','每一步都往金幣少的那格走','先找出拿最多的路，再走別條路','找出步數最少的那條路',QD],
+  w:`以這張地圖來說，每一步都往金幣少的走，會拿到 8 枚：1 + 1 + 5 + 1。真正最少是 5 枚：1 + 2 + 1 + 1。方法和拿最多一樣，只要把「挑大的」改成「挑小的」。`}];
+{let when='pre',sel=[-1,-1,-1],err='',ask=0,Q={};try{const o=JSON.parse(localStorage.getItem('map-walk-quiz'));for(const k of['pre','post'])if(Array.isArray(o?.[k])&&o[k].length==3&&o[k].every((v,i)=>QZ[i].o[v]))Q[k]=o[k]}catch(e){}
+ if(Q.pre)when='post';
+ const keep=()=>{try{localStorage.setItem('map-walk-quiz',JSON.stringify(Q))}catch(e){}},AB='ABCDE',code=a=>a.map((v,i)=>`${i+1}${AB[v]}`).join('　'),n=a=>a.filter((v,i)=>v==QZ[i].a).length;
+ $('qmap').setAttribute('aria-label','3×3 地圖，由上到下：'+[2,1,0].map(y=>[0,1,2].map(x=>x||y?QW[y*3+x]:'家').join('、')).join('；')+'。右上角是旗子。');
+ $('qmap').innerHTML=range(0,9).map(c=>{const x=c%3*104+4,y=(2-Math.floor(c/3))*104+4;return`<rect x="${x}" y="${y}" width="98" height="98" rx="14" fill="var(--cell)" stroke="var(--ink)" stroke-width="3"/>`+(c?`<text x="${x+12}" y="${y+36}">${QW[c]}</text>`:`<path d="M${x+20} ${y+48}l29-26 29 26h-9v28h-40v-28z" fill="var(--soft)"/>`)+(c==8?`<path d="M${x+58} ${y+50}v-34l26 10-26 10" fill="var(--red)" stroke="var(--red)" stroke-width="4" stroke-linejoin="round"/>`:'')}).join('');
+ const mark=(v,i)=>v==QZ[i].a?'<span class="yes">答對</span>':v==4?'<span class="no">不確定</span>':'<span class="no">答錯</span>';
+ const clear=`<div class="row"><button id="qclear">換人作答</button></div>`;
+ const show=()=>{document.querySelectorAll('#qwhen button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.w==when);b.textContent=(b.dataset.w=='pre'?'課前':'課後')+(Q[b.dataset.w]?' ✓':'')});
+  const A=Q[when],box=$('qbox');
+  if(!A)box.innerHTML=QZ.map((z,i)=>`<fieldset><legend>第 ${i+1} 題　${nb(z.q)}</legend>${z.o.map((t,k)=>`<label><input type="radio" name="q${i}" value="${k}" ${sel[i]==k?'checked':''}><b>${AB[k]}</b><span>${t}</span></label>`).join('')}</fieldset>`).join('')+(err?`<p class="bad" role="alert">${err}</p>`:'')+`<div class="row"><button id="qsend" class="main">${when=='pre'?'交課前卷':'交課後卷'}</button></div>`;
+  else if(when=='pre')box.innerHTML=`<h3>課前卷交出去了</h3><p>這是你選的答案，請抄下來，或是截圖交給老師。</p><p class="sheet">課前　${code(A)}</p><p>對錯先不公布。全部學完之後，再回來做課後卷。</p><br>${clear}`;
+  else box.innerHTML=`<h3>兩次的成績</h3><p class="sheet">${Q.pre?`課前答對 ${n(Q.pre)} 題 → `:''}課後答對 ${n(A)} 題</p><p>${Q.pre?`課前　${code(Q.pre)}<br>`:'這台電腦沒有你的課前答案，可以和自己抄下來的比一比。<br>'}課後　${code(A)}</p><br>${QZ.map((z,i)=>`<div class="res"><h3>第 ${i+1} 題　${nb(z.q)}</h3><p>${Q.pre?`課前 ${mark(Q.pre[i],i)}，`:''}課後 ${mark(A[i],i)}</p><p><b>正確答案 ${AB[z.a]}</b>：${z.o[z.a]}。</p><p>${nb(z.w)}</p>${A[i]!=z.a?`<button data-back="${i}">回去看 ${z.go[0]+2}×${z.go[0]+2}「${z.go[1]}」</button>`:''}</div>`).join('')}${clear}`};
+ $('quiz').addEventListener('change',e=>{const m=/^q(\d)$/.exec(e.target.name||'');if(m)sel[m[1]]=+e.target.value});
+ $('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.w){if(when!=b.dataset.w){when=b.dataset.w;sel=[-1,-1,-1]}err='';ask=0;show();$('qwhen').querySelector(`[data-w=${when}]`).focus({preventScroll:true})}
+  if(b.id=='qsend'){const k=sel.indexOf(-1);if(k>=0){err=`第 ${k+1} 題還沒選。`;show();return document.querySelector(`#qbox [name=q${k}]`).focus()}Q[when]=[...sel];sel=[-1,-1,-1];err='';keep();show();$('quiz').scrollIntoView({block:'start'})}
+  if(b.id=='qclear'){if(!ask){ask=1;b.textContent='再按一次，清除這台電腦的測驗答案';return}ask=0;Q={};when='pre';sel=[-1,-1,-1];keep();show();$('quiz').scrollIntoView({block:'start'})}
+  if(b.dataset.back){const[l,c]=QZ[b.dataset.back].go;go(l,0,L[l].findIndex(x=>x.c==c));$('stage').scrollIntoView({block:'start'})}});
+ $('toquiz').onclick=e=>{e.preventDefault();$('quiz').scrollIntoView({behavior:'smooth',block:'start'})};
+ show()}
 // 在 claude.ai 預覽時不能下載檔案，放到自己的網站就可以
 if(window.claude||/claude/.test(location.hostname)){document.querySelectorAll('#sb a').forEach(a=>a.style.display='none');$('dlnote').hidden=false;$('dlnote').textContent='預覽畫面不能下載。把網頁和兩個 .sb3 檔放在網站的同一個資料夾，就會出現下載按鈕。'}
 const hot=window.claude?.hot;hot?.snapshot(()=>({lv,mode,pos,G,SL,QS,cp,sub}));

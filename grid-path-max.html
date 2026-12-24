@@ -59,13 +59,11 @@ header p{color:var(--soft)}
 #cnt{font:500 17px Fredoka,sans-serif;color:var(--soft);min-width:3.6em;text-align:center}
 #chap{display:flex;flex-wrap:wrap;gap:6px}#chap:empty{display:none}#chap button{min-height:38px;padding:4px 10px;font-size:15px;border-color:var(--line)}#chap .past{background:var(--field);color:var(--onfield);border-color:var(--field)}#chap button[aria-current=true]{border-color:var(--red);color:var(--red)}@media(pointer:coarse){#chap button{min-height:44px}}
 @media(max-width:679px){#stage .wrap{grid-template-columns:minmax(0,1fr)}#say{min-height:0}#ctl{position:sticky;bottom:0;padding-block:10px;z-index:2}#board{max-width:min(100%,calc(38vh*var(--r,1)))}header{padding-block:12px 10px}#chap{flex-wrap:nowrap;overflow-x:auto}#chap button{flex:none}header p{display:none}h1{font-size:26px}#stage{padding-block:10px}#stage .wrap{gap:10px}#panel{padding:12px;gap:8px}#say{gap:6px}#ctl{gap:6px}#ctl button{padding-inline:12px;font-size:17px}#cnt{min-width:2.6em;font-size:15px}#ctl:empty{display:none}}
-.code{display:grid;gap:2px;font-weight:500;font-size:14px;line-height:1.35;color:#fff}
-.code div{border-radius:6px;padding:2px 9px;width:fit-content;max-width:100%}
-.c{background:#a65f00}.v{background:#b04a00}.l{background:#b83a0e}
-.code section{display:grid;gap:2px;border-left:9px solid #a65f00;padding-left:5px;border-radius:0 0 0 6px}
-.code .on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--red);z-index:1}
-.code select{font:700 16px/1 "Noto Sans TC",sans-serif;height:32px;border-radius:16px;border:2px solid #fff;background:#fff;color:#1d1a33;padding:0 6px;margin:1px 2px}.code select:focus-visible{outline:4px solid var(--blue)}.code select.no{background:#ffe08a}
-.big .code{font-size:17px;line-height:1.6}.chip{min-height:44px;font-size:16px;padding:6px 12px;border-color:var(--line)}.chip[aria-pressed=true]{border-color:var(--ink);background:var(--cell)!important;color:var(--ink)!important}.dl{display:grid;gap:2px;font-size:16px;color:var(--soft)}.dl b{color:var(--blue)}#say label{display:inline-flex;gap:6px;align-items:center;font-weight:700}#say label select{font:700 18px "Noto Sans TC",sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--cell);color:var(--ink);padding:0 10px}
+.sb3{overflow-x:auto;padding:2px 0}.sb3.box{max-height:max(270px,46vh);overflow:auto;border:2px solid var(--line);border-radius:12px;padding:8px}
+.phone{display:none}@media(max-width:679px){#say .phone{display:block}}.sb3 .in{position:relative}.sb3 svg{display:block;width:100%;height:auto}.sb3 text{font:500 16px "Helvetica Neue","Noto Sans TC","Microsoft JhengHei",Helvetica,sans-serif}
+.sb3 .off{opacity:.3}.sb3 .on .bd{stroke:#d92b3a;stroke-width:5}
+.sb3 select{position:absolute;margin:0;padding:0;border:0;border-radius:99px;background:transparent;color:transparent;font:700 16px "Noto Sans TC",sans-serif;appearance:none;-webkit-appearance:none;cursor:pointer}.sb3 option{color:#1d1a33;background:#fff}.sb3 select:focus-visible{outline:4px solid var(--blue);outline-offset:1px}@media(hover:hover){.sb3 select:hover{box-shadow:0 0 0 3px var(--ink)}}
+.chip{min-height:44px;font-size:16px;padding:6px 12px;border-color:var(--line)}.chip[aria-pressed=true]{border-color:var(--ink);background:var(--cell)!important;color:var(--ink)!important}.dl{display:grid;gap:2px;font-size:16px;color:var(--soft)}.dl b{color:var(--blue)}#say label{display:inline-flex;gap:6px;align-items:center;font-weight:700}#say label select{font:700 18px "Noto Sans TC",sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--cell);color:var(--ink);padding:0 10px}
 @media(min-width:680px){#board{position:sticky;top:12px}}
 #num{font:600 20px Fredoka,sans-serif;width:5.2em;min-height:46px;border-radius:12px;border:2px solid var(--ink);background:var(--cell);color:var(--ink);padding:0 12px;text-align:center}#num:focus-visible{outline:4px solid var(--blue);outline-offset:2px}#say .tip{font-size:16px;color:var(--soft)}#say .tip.r{color:var(--red);font-weight:700}
 .bars{display:grid;gap:8px}.bars>div{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center;font-size:16px}
@@ -337,12 +335,51 @@ function board(m,s){
   svg.style.setProperty('--r',n/H);svg.setAttribute('viewBox',`0 0 ${n*S+2*P} ${H*S+2*P}`);svg.innerHTML=a+b+t;if(f)svg.focus({preventScroll:true});
 }
 
-function code(k){const d=M[3].d,up=k>6&&k%5!=1&&d[k-6]>d[k-2],g=k==1?0:k<6?1:k%5==1?2:3,on=j=>g==j?'on':'';
-  return`<div class="code"><div class="c ${on(0)}">如果 i = 1 那麼</div><section><div class="v ${on(0)}">變數 最佳 設為 0</div></section><div class="c">否則</div><section>
-  <div class="c ${on(1)}">如果 i &lt; 寬 + 1 那麼</div><section><div class="v ${on(1)}">變數 最佳 設為 dp 的第 i − 1 項</div></section><div class="c">否則</div><section>
-  <div class="c ${on(2)}">如果 i 除以 寬 的餘數 = 1 那麼</div><section><div class="v ${on(2)}">變數 最佳 設為 dp 的第 i − 寬 項</div></section><div class="c">否則</div><section>
-  <div class="v ${on(3)}">變數 最佳 設為 dp 的第 i − 1 項</div><div class="c ${on(3)}">如果 dp 的第 i − 寬 項 &gt; 最佳 那麼</div><section><div class="v ${up?'on':''}">變數 最佳 設為 dp 的第 i − 寬 項</div></section></section></section></section>
-  <div class="l">添加 最佳 + 權重的第 i 項 到 dp</div></div>`}
+// 積木繪圖：形狀、顏色、文字都比照 Scratch 3 官方積木（以 SVG 畫出，空格上再疊一層下拉選單）
+const PAL={c:['#FFAB19','#CF8B17','#CF8B17'],v:['#FF8C1A','#DB6E00','#DB6E00'],l:['#FF661A','#E64D00','#E64D00'],o:['#59C059','#389438','#389438']};
+const FT='500 16px "Helvetica Neue","Noto Sans TC","Microsoft JhengHei",Helvetica,sans-serif',ctx=document.createElement('canvas').getContext('2d');
+const tw=t=>{ctx.font=FT;return Math.ceil(ctx.measureText(t).width)},esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const tx=(t,x,y,f='#fff')=>`<text x="${x}" y="${y+5.6}" fill="${f}">${esc(t)}</text>`;
+// 積木零件：r 變數、n 數字、d 下拉、o 運算（圓形）、b 條件（六角形）、l 清單項目、q 空格、slot 學生要選的空格
+const auto=x=>typeof x!='string'?x:/^-?\d+$/.test(x)?{n:x}:x==''?{q:1}:{r:x};
+const op=(a,s,b)=>({o:[auto(a),s,auto(b)]}),bo=(a,s,b)=>({b:[auto(a),s,auto(b)]}),mod=(a,b)=>({o:[auto(a),'除以',auto(b),'的餘數']}),item=(l,x)=>({l:[{d:l},'的第',auto(x),'項']});
+const set=(v,x,on)=>({k:'v',p:['變數',{d:v},'設為',auto(x)],on}),chg=(v,x)=>({k:'v',p:['變數',{d:v},'改變',auto(x)]}),add=(x,l,on)=>({k:'l',p:['添加',auto(x),'到',{d:l}],on}),clr=l=>({k:'l',p:['刪除',{d:l},'的所有項目']});
+const iff=(c,body,els,on)=>({k:'c',p:['如果',c,'那麼'],body,els,on}),rep=(x,body)=>({k:'c',p:['重複',auto(x),'次'],body,loop:1});
+const value=x=>{const m=/^(\S+) (\S) (\S+)$/.exec(x);return m?op(m[1],m[2],m[3]):auto(x)};
+// 行內零件的大小與畫法
+function part1(e,P){
+  if(typeof e=='string'){const w=tw(e);return{w,h:24,f:(x,y)=>tx(e,x,y)}}
+  if('n'in e){const w=Math.max(40,tw(e.n)+24);return{w,h:32,round:1,f:(x,y)=>`<rect x="${x}" y="${y-16}" width="${w}" height="32" rx="16" fill="#fff" stroke="${P[1]}"/>${tx(e.n,x+(w-tw(e.n))/2,y,'#575E75')}`}}
+  if(e.q)return{w:40,h:32,round:1,f:(x,y)=>`<rect x="${x}" y="${y-16}" width="40" height="32" rx="16" fill="#FFE08A" stroke="${P[1]}"/>${tx('？',x+12,y,'#575E75')}`};
+  if('d'in e){const w=tw(e.d)+38;return{w,h:32,f:(x,y)=>`<rect x="${x}" y="${y-16}" width="${w}" height="32" rx="4" fill="${P[0]}" stroke="${P[1]}"/>${tx(e.d,x+11,y)}<path d="M${x+w-21} ${y-2.5}h10l-5 6z" fill="#fff"/>`}}
+  if('slot'in e){const v=part1(value(e.val),P),w=v.w+20;return{w:w+8,h:v.h+4,f:(x0,y,S)=>{const x=x0+4;S.push({k:e.slot,x:x-4,y:y-v.h/2-4,w:w+8,h:v.h+8});return`<rect x="${x-4}" y="${y-v.h/2-4}" width="${w+8}" height="${v.h+8}" rx="${v.h/2+4}" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/>${v.f(x,y,S)}<path d="M${x+v.w+5} ${y-3}h11l-5.500 7z" fill="#fff"/>`}}}
+  const t='r'in e?'v':'l'in e?'l':'o',Q=PAL[t],kids=('r'in e?[e.r]:e.o||e.b||e.l).map(z=>part1(z,Q)),hex=!!e.b,h=Math.max('r'in e?32:40,...kids.map(z=>z.h+8)),a=kids[0],b=kids[kids.length-1];
+  const pad=z=>hex?(z.round?h/2-4:h/2+4):(z.round?4:12),L=pad(a),w=L+pad(b)+kids.reduce((s,z)=>s+z.w,0)+8*(kids.length-1);
+  return{w,h,round:1,f:(x,y,S)=>{let c=x+L,o=hex?`<path d="M${x+h/2} ${y-h/2}H${x+w-h/2}L${x+w} ${y}L${x+w-h/2} ${y+h/2}H${x+h/2}L${x} ${y}Z" fill="${Q[0]}" stroke="${Q[1]}"/>`:`<rect x="${x}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${Q[0]}" stroke="${Q[1]}"/>`;
+    for(const z of kids){o+=z.f(c,y,S);c+=z.w+8}return o}}}
+const row=(p,P)=>{const k=p.map(z=>part1(z,P)),h=Math.max(48,...k.map(z=>z.h+16));return{h,w:k.reduce((s,z)=>s+z.w,0)+8*(k.length+1),f:(x,y,S)=>{let o='',c=x+8;for(const z of k){o+=z.f(c,y+h/2,S);c+=z.w+8}return o}}};
+const NT='c2 0 3 1 4 2l4 4c1 1 2 2 4 2h12c2 0 3-1 4-2l4-4c1-1 2-2 4-2',NB='c-2 0-3 1-4 2l-4 4c-1 1-2 2-4 2h-12c-2 0-3-1-4-2l-4-4c-1-1-2-2-4-2';
+const down=(w,y,i)=>`L${w} ${y-4}Q${w} ${y} ${w-4} ${y}L${i+48} ${y}${NB}`+(i?`L${i+4} ${y}Q${i} ${y} ${i} ${y+4}`:`L4 ${y}Q0 ${y} 0 ${y-4}`);
+const arm=(w,y)=>`L16 ${y-4}Q16 ${y} 20 ${y}L28 ${y}${NT}L${w-4} ${y}Q${w} ${y} ${w} ${y+4}`;
+function block1(b){const P=PAL[b.k],r=row(b.p,P);if(!b.body)return{h:r.h,w:Math.max(64,r.w),b,r,P};
+  const A=stack1(b.body),E=b.els&&stack1(b.els),w=Math.max(160,r.w),ah=Math.max(24,A.h),eh=E?Math.max(24,E.h):0;
+  return{b,r,P,A,E,ah,eh,own:w,w:Math.max(w,16+A.w,E?16+E.w:0),h:r.h+ah+(E?32+eh:0)+32}}
+const stack1=a=>{const k=a.map(block1);return{k,h:k.reduce((s,z)=>s+z.h,0),w:Math.max(0,...k.map(z=>z.w))}};
+function paint(s,x,y,S){let o='';for(const z of s.k){const{b,r,P,A,E}=z,w=z.own||z.w,c=b.on===1?' class="on"':b.on===-1?' class="off"':'';
+    let d=`M0 4Q0 0 4 0L12 0${NT}L${w-4} 0Q${w} 0 ${w} 4`,t='';
+    if(A){let q=r.h;d+=down(w,q,16);q+=z.ah;d+=arm(w,q);if(E){t+=tx('否則',x+8,y+q+16);q+=32;d+=down(w,q,16);q+=z.eh;d+=arm(w,q)}
+      d+=down(w,q+32,0);if(b.loop)t+=`<path d="M${x+w-30} ${y+q+20}h8a5 5 0 0 0 5-5v-3m-5 4l5-5 5 5" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>`}
+    else d+=down(w,r.h,0);
+    o+=`<g${c}><path class="bd" transform="translate(${x} ${y})" d="${d}Z" fill="${P[0]}" stroke="${P[1]}"/>${r.f(x,y,S)}${t}</g>`;
+    if(A){o+=paint(A,x+16,y+r.h,S);if(E)o+=paint(E,x+16,y+r.h+z.ah+32,S)}
+    y+=z.h}return o}
+const words=a=>a.map(b=>{const t=e=>typeof e=='string'?e:e.q?'空格':'slot'in e?(e.val||'空格'):e.n??e.r??e.d??(e.o||e.b||e.l).map(t).join(' ');return b.p.map(t).join(' ')+(b.body?'，'+words(b.body)+(b.els?'，否則，'+words(b.els):''):'')}).join('，');
+function draw2(a,opt={}){const s=stack1(a),S=[],g=paint(s,3,3,S),W=s.w+6,H=s.h+14,pc=(v,t)=>(v/t*100).toFixed(3)+'%';
+  return`<div class="sb3 ${opt.box?'box':''}" tabindex="${opt.box?0:-1}"><div class="in" style="width:clamp(${Math.round(W*.74)}px,100%,${Math.round(W*.86)}px)"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="積木程式：${esc(words(a)).replace(/"/g,'')}">${g}</svg>${S.map(z=>`<select id="s${lv}-${z.k}" data-k="${z.k}" aria-label="第 ${z.k+1} 個空格" style="left:${pc(z.x,W)};top:${pc(z.y,H)};width:${pc(z.w,W)};height:${pc(z.h,H)}">${opt.op[z.k].map(v=>v===''?'<option value="">？</option>':`<option ${v==opt.val[z.k]?'selected':''}>${v}</option>`).join('')}</select>`).join('')}</div></div>`}
+const cmpB=(a,b)=>bo(item('dp',a),'>',b),left1=()=>item('dp',op('i','-','1'));
+function code(k){const d=M[3].d,up=k>6&&k%5!=1&&d[k-6]>d[k-2],g=k==1?0:k<6?1:k%5==1?2:3,st=j=>g==j?1:g<j?-1:0,on=j=>g==j?1:-1,dn=()=>item('dp',op('i','-','寬'));
+  return draw2([iff(bo('i','=','1'),[set('最佳','0',on(0))],[iff(bo('i','<',op('寬','+','1')),[set('最佳',left1(),on(1))],[iff(bo(mod('i','寬'),'=','1'),[set('最佳',dn(),on(2))],
+    [set('最佳',left1(),on(3)),iff(bo(dn(),'>','最佳'),[set('最佳',dn(),up?1:-1)],0,on(3))],st(2))],st(1))],st(0)),add(op('最佳','+',item('權重','i')),'dp')],{box:1})}
 const BARS=[['2×2',2,4],['3×3',6,9],['4×4',20,16],['5×5',70,25],['10×10',48620,100]];
 function runView(m){const c=run-1,n=5,g=run==1?0:run<6?1:run%5==1?2:3,b=run==1?0:g==1?m.d[c-1]:g==2?m.d[c-n]:Math.max(m.d[c-1],m.d[c-n]);
   const why=['從家開始，是 0','最下面一排，從左邊來','最左邊一欄，從下面來',`左邊 ${m.d[c-1]}、下面 ${m.d[c-n]}，挑大的`][g];
@@ -356,7 +393,7 @@ function draw(){
   if(mode==2)return coding();if(mode)return game();
   const S=L[lv],k=pos[lv],s=S[k],m=M[lv],last=k==S.length-1;
   const cs=[...new Set(S.map(x=>x.c))],ci=cs.indexOf(s.c);$('chap').innerHTML=cs.map((c,i)=>`<button data-p="${S.findIndex(x=>x.c==c)}" class="${i<ci?'past':''}" aria-current="${i==ci}">${c}</button>`).join('');const cu=$('chap').children[ci];$('chap').scrollLeft=cu.offsetLeft-$('chap').offsetLeft-60;
-  if(s.run)$('say').innerHTML=runView(m);
+  if(s.run){$('say').innerHTML=runView(m);const bx=document.querySelector('.sb3.box'),o=bx.querySelector('.on');if(o)bx.scrollTop=Math.max(0,o.getBoundingClientRect().top-bx.getBoundingClientRect().top-40)}
   else{
     board(m,{...s,tap:s.ans!==undefined?s.cand:[]});
     $('say').innerHTML=`<h2>${s.h}</h2>${s.eq?`<div class="eq ${s.sm?'sm':''}">${s.eq}</div>`:''}${s.cmp?cmp(s.cmp,'枚'):s.stat?cmp(stat(),'張'):''}${s.t?`<p>${nb(s.t)}</p>`:''}${s.bars?`<div class="bars">${BARS.map(([a,r,c])=>`<div><b>${a}</b><div class="n"><i style="background:var(--red);width:${Math.min(100,r/100*70)}%"></i><span>${r.toLocaleString()} 條路${r>1000?'（長到畫不下）':''}</span><i style="background:var(--blue);width:${c/100*70}%"></i><span>${c} 格</span></div></div>`).join('')}</div><p>紅色是一條一條算要算幾條路，藍色是立牌子要算幾格。10×10 有四萬多條路，立牌子只要算 100 格。</p>`:''}${fb?`<p class="fb r">${fb}</p>`:''}`;
@@ -418,37 +455,35 @@ function exec(){const S=SL[lv],e=S.filter(x=>x==='').length;
   const t=TESTS[lv].map(m=>({m,...judge(lv,m)})),bad=t.findIndex(x=>!x.ok),same=S.every((x,i)=>x==CODE[lv].ok[i]);
   RES[lv]={t,k:bad<0?0:bad,pass:bad<0&&same,near:bad<0&&!same};
   if(RES[lv].pass){done[lv]=1;try{localStorage.setItem('map-walk-code',JSON.stringify(done))}catch(e){}}draw()}
-function blocks(m){const C=CODE[lv],S=SL[lv],o=k=>`<select id="s${lv}-${k}" data-k="${k}" class="${S[k]===''?'no':''}" aria-label="第 ${k+1} 個空格"><option value="">？</option>${C.op[k].map(x=>`<option ${x==S[k]?'selected':''}>${x}</option>`).join('')}</select>`;
-  if(!lv)return`<div class="code"><div class="l">刪除 dp 的所有項目</div><div class="l">添加 0 到 dp</div><div class="l">添加 dp 的第 1 項 + 權重的第 2 項 到 dp</div><div class="l">添加 dp 的第 ${o(0)} 項 + 權重的第 3 項 到 dp</div>
-  <div class="c">如果 dp 的第 3 項 &gt; dp 的第 2 項 那麼</div><section><div class="l">添加 dp 的第 ${o(1)} 項 + 權重的第 4 項 到 dp</div></section><div class="c">否則</div><section><div class="l">添加 dp 的第 ${o(2)} 項 + 權重的第 4 項 到 dp</div></section></div>`;
-  return`<div class="code">${lv==3?`<div class="v">變數 寬 設為 ${m.n}</div><div class="v">變數 高 設為 ${m.h}</div>`:''}<div class="l">刪除 dp 的所有項目</div><div class="v">變數 i 設為 1</div><div class="c">重複 ${o(0)} 次</div><section>
-  <div class="c">如果 i = 1 那麼</div><section><div class="v">變數 最佳 設為 0</div></section><div class="c">否則</div><section>
-  <div class="c">如果 i &lt; ${o(1)} 那麼</div><section><div class="v">變數 最佳 設為 dp 的第 i − 1 項</div></section><div class="c">否則</div><section>
-  <div class="c">如果 i 除以 ${o(2)} 的餘數 = 1 那麼</div><section><div class="v">變數 最佳 設為 dp 的第 i − ${o(3)} 項</div></section><div class="c">否則</div><section>
-  <div class="v">變數 最佳 設為 dp 的第 i − 1 項</div><div class="c">如果 dp 的第 i − ${o(4)} 項 &gt; 最佳 那麼</div><section><div class="v">變數 最佳 設為 dp 的第 i − ${o(5)} 項</div></section></section></section></section>
-  <div class="l">添加 最佳 + 權重的第 i 項 到 dp</div><div class="v">變數 i 改變 1</div></section></div>`}
+function blocks(m){const S=SL[lv],o=k=>({slot:k,val:S[k]}),opt={val:S,op:CODE[lv].op.map(a=>['',...a])},w=k=>item('權重',k);
+  if(!lv)return draw2([clr('dp'),add('0','dp'),add(op(item('dp','1'),'+',w('2')),'dp'),add(op(item('dp',o(0)),'+',w('3')),'dp'),
+    iff(cmpB('3',item('dp','2')),[add(op(item('dp',o(1)),'+',w('4')),'dp')],[add(op(item('dp',o(2)),'+',w('4')),'dp')])],opt);
+  const dn=k=>item('dp',op('i','-',o(k)));
+  return draw2([...(lv==3?[set('寬',''+m.n),set('高',''+m.h)]:[]),clr('dp'),set('i','1'),rep(o(0),[
+    iff(bo('i','=','1'),[set('最佳','0')],[iff(bo('i','<',o(1)),[set('最佳',left1())],[iff(bo(mod('i',o(2)),'=','1'),[set('最佳',dn(3))],
+      [set('最佳',left1()),iff(bo(dn(4),'>','最佳'),[set('最佳',dn(5))])])])]),
+    add(op('最佳','+',w('i')),'dp'),chg('i','1')])],opt)}
 // 寫程式之前的說明：一步一塊積木
-const bk=(...a)=>`<div class="code">${a.map(x=>typeof x=='string'?`<div class="${x[0]}">${x.slice(2)}</div>`:`<section>${bk(...x).slice(18,-6)}</section>`).join('')}</div>`;
 function notes(){const m=TESTS[lv][0],W=m.n,H=m.h,N=W*H,w=m.w,left=range(1,H).map(y=>y*W),row=range(0,W),rest=range(W+1,N).filter(c=>c%W);
  if(lv==0)return[
   {h:'把走地圖變成程式',t:'剛才是我們自己算牌子，現在換程式來算。先幫格子編號：最下面一排是 1、2 號，上面一排是 3、4 號。'},
   {h:'第一張清單：權重',eq:w.join('、'),t:'<b>權重</b>清單放每一格的金幣數，照號碼排好。第 1 項是家，所以是 0。這張清單已經準備好了。',hl:[0,1,2,3]},
-  {h:'第二張清單：dp',t:'<b>dp</b> 清單放每一塊牌子上的數字。一開始要清空，再一格一格加進去。',code:bk('l 刪除 dp 的所有項目')},
-  {h:'1 號是家，牌子是 0',eq:'dp：0',t:'「添加」就是把一個數字放到清單的最後面。',cur:0,shown:[0],code:bk('l 添加 0 到 dp')},
-  {h:'2 號只能從 1 號走來',eq:`0 + ${w[1]} = ${w[1]}`,t:'拿 1 號的牌子，加上 2 號的金幣。「dp 的第 1 項」就是 1 號的牌子，「權重的第 2 項」就是 2 號的金幣。',cur:1,cand:[0],from:0,shown:[0,1],code:bk('l 添加 dp 的第 1 項 + 權重的第 2 項 到 dp')},
+  {h:'第二張清單：dp',t:'<b>dp</b> 清單放每一塊牌子上的數字。一開始要清空，再一格一格加進去。',code:draw2([clr('dp')])},
+  {h:'1 號是家，牌子是 0',eq:'dp：0',t:'「添加」就是把一個數字放到清單的最後面。',cur:0,shown:[0],code:draw2([add('0','dp')])},
+  {h:'2 號只能從 1 號走來',eq:`0 + ${w[1]} = ${w[1]}`,t:'拿 1 號的牌子，加上 2 號的金幣。「dp 的第 1 項」就是 1 號的牌子，「權重的第 2 項」就是 2 號的金幣。',cur:1,cand:[0],from:0,shown:[0,1],code:draw2([add(op(item('dp','1'),'+',item('權重','2')),'dp')])},
   {h:'3 號要從哪裡走來？',t:'3 號在最左邊，只能從下面走上來。它的下面是幾號？等一下要由你選。',cur:2,q:1,shown:[0,1]},
-  {h:'4 號有兩個方向',t:'左邊是 3 號，下面是 2 號。要挑牌子比較大的，所以用「如果…那麼…否則」來比較。',cur:3,cand:[2,1],q:1,shown:[0,1,2],code:bk('c 如果 dp 的第 3 項 &gt; dp 的第 2 項 那麼',['l 用 3 號的牌子'],'c 否則',['l 用 2 號的牌子'])}];
+  {h:'4 號有兩個方向',t:'左邊是 3 號，下面是 2 號。要挑牌子比較大的，所以用「如果…那麼…否則」來比較。',cur:3,cand:[2,1],q:1,shown:[0,1,2],code:draw2([iff(cmpB('3',item('dp','2')),[add(op(item('dp',''),'+',item('權重','4')),'dp')],[add(op(item('dp',''),'+',item('權重','4')),'dp')])])}];
  if(lv==1)return[
   {h:`${N} 格，要寫 ${N} 段嗎？`,t:`這張地圖寬 ${W}、高 ${H}，總共 ${N} 格。照上一關的寫法，要寫好多段很像的積木。能不能只寫一段，讓它重複跑？`},
-  {h:'用變數 i 記住現在算到幾號',t:'i 從 1 開始。每算完一格就加 1，下一次就會算下一號。',cur:0,cand:[1],code:bk('v 變數 i 設為 1','c 重複 ？ 次',['v （算 i 號這一格）','v 變數 i 改變 1'])},
+  {h:'用變數 i 記住現在算到幾號',t:'i 從 1 開始。每算完一格就加 1，下一次就會算下一號。',cur:0,cand:[1],code:draw2([set('i','1'),rep('',[chg('i','1')])])},
   {h:'要重複幾次？',t:'一次算一格，所以<b>有幾格就重複幾次</b>。數數看，這張地圖總共有幾格？',hl:range(0,N)},
-  {h:'第一種格子：家',t:'i 等於 1 的時候就是家。還沒出發，所以「最佳」是 0。「最佳」用來記住挑到的牌子。',cur:0,code:bk('c 如果 i = 1 那麼',['v 變數 最佳 設為 0'])},
-  {h:'第二種：最下面一排',t:`藍色這一排是 1 到 ${W} 號，只能從左邊來。左邊的號碼是 i − 1。`,hl:row,code:bk('c 如果 i &lt; ？ 那麼',['v 變數 最佳 設為 dp 的第 i − 1 項'])},
+  {h:'第一種格子：家',t:'i 等於 1 的時候就是家。還沒出發，所以「最佳」是 0。「最佳」用來記住挑到的牌子。',cur:0,code:draw2([iff(bo('i','=','1'),[set('最佳','0')])])},
+  {h:'第二種：最下面一排',t:`藍色這一排是 1 到 ${W} 號，只能從左邊來。左邊的號碼是 i − 1。`,hl:row,code:draw2([iff(bo('i','<',''),[set('最佳',left1())])])},
   {h:'「i &lt;」後面要填多少？',t:`「&lt;」是小於，不包含那個數字本身。要讓 ${W} 號也算進去，後面的數字就要比 ${W} 再大一點，但不能大到把下一排也算進來。`,hl:row,cur:W},
-  {h:'第三種：最左邊一欄',t:`${left.map(c=>c+1).join('、')} 號的左邊沒有格子，只能從下面來。它們的號碼除以<b>一排的格數</b>，都會餘 1。`,hl:left,code:bk('c 如果 i 除以 ？ 的餘數 = 1 那麼',['v 變數 最佳 設為 dp 的第 i − ？ 項'])},
+  {h:'第三種：最左邊一欄',t:`${left.map(c=>c+1).join('、')} 號的左邊沒有格子，只能從下面來。它們的號碼除以<b>一排的格數</b>，都會餘 1。`,hl:left,code:draw2([iff(bo(mod('i',''),'=','1'),[set('最佳',item('dp',op('i','-','')))])])},
   {h:'下面那格要減多少？',t:`從 ${W+2} 號往回數，數到它的正下方 2 號，要數幾格？剛好就是一整排的格數。`,cur:W+1,cand:[1],hl:range(2,W+1)},
-  {h:'第四種：其他的格子',t:'左邊和下面都有牌子，要挑大的。先假設左邊比較大，再看看下面有沒有更大。如果有，就換成下面的。',hl:rest,code:bk('v 變數 最佳 設為 dp 的第 i − 1 項','c 如果 dp 的第 i − ？ 項 &gt; 最佳 那麼',['v 變數 最佳 設為 dp 的第 i − ？ 項'])},
-  {h:'最後都要加上自己',t:'不管是哪一種格子，挑好之後都要加上這格的金幣，放進 dp 清單，再換下一號。',code:bk('l 添加 最佳 + 權重的第 i 項 到 dp','v 變數 i 改變 1')}];
+  {h:'第四種：其他的格子',t:'左邊和下面都有牌子，要挑大的。先假設左邊比較大，再看看下面有沒有更大。如果有，就換成下面的。',hl:rest,code:draw2([set('最佳',left1()),iff(bo(item('dp',op('i','-','')),'>','最佳'),[set('最佳',item('dp',op('i','-','')))])])},
+  {h:'最後都要加上自己',t:'不管是哪一種格子，挑好之後都要加上這格的金幣，放進 dp 清單，再換下一號。',code:draw2([add(op('最佳','+',item('權重','i')),'dp'),chg('i','1')])}];
  if(lv==2){const[f,g]=QS[2].f;return[
   {h:'換一張地圖，程式還能用嗎？',t:`手上有一段算得很好的程式，是給寬 ${f}、高 ${g} 的地圖用的。現在地圖變成寬 ${W}、高 ${H}。`},
   {h:'格子的數量變了',eq:`原本：${f} × ${g} = ${f*g} 格`,t:'程式原本重複這麼多次。新地圖的格數不一樣，次數沒改的話，就會少算或多算。',hl:range(0,N)},
@@ -458,7 +493,7 @@ function notes(){const m=TESTS[lv][0],W=m.n,H=m.h,N=W*H,w=m.w,left=range(1,H).ma
   {h:'要改的有 6 個地方',eq:'重複幾次<span>i &lt; 多少</span><span>除以多少</span><span>i − 多少（有三個）</span>',t:'等一下先按「執行」看看錯在哪一格，再照提示一個一個改。'}]}
  return[
   {h:'每換一張地圖就改 6 個地方？',t:'太麻煩了，而且很容易漏掉。有沒有辦法讓程式自己跟著地圖改變？'},
-  {h:'用變數代替數字',t:'如果積木裡寫的是「5」，就永遠是 5。如果寫的是變數「寬」，只要在最前面改一次，所有用到「寬」的積木都會一起變。',code:bk('v 變數 寬 設為 5','v 變數 高 設為 5')},
+  {h:'用變數代替數字',t:'如果積木裡寫的是「5」，就永遠是 5。如果寫的是變數「寬」，只要在最前面改一次，所有用到「寬」的積木都會一起變。',code:draw2([set('寬','5'),set('高','5')])},
   {h:'寬：一排有幾格',t:'從左邊數到右邊，就是寬。',hl:row},
   {h:'高：總共有幾排',t:'從下面數到上面，就是高。',hl:range(0,H).map(y=>y*W)},
   {h:'格數可以用算的',eq:'一排的格數 × 有幾排 = 全部的格數',t:'想想看，要用寬和高怎麼算出「重複幾次」？',hl:range(0,N)},
@@ -467,14 +502,15 @@ function notes(){const m=TESTS[lv][0],W=m.n,H=m.h,N=W*H,w=m.w,left=range(1,H).ma
 const cp=[0,0,0,0];
 
 function coding(){const T=notes(),k=cp[lv];if(k<T.length){const s=T[k];board(TESTS[lv][0],{idx:99,...s});
-  $('say').innerHTML=`<h2>${s.h}</h2>${s.eq?`<div class="eq">${s.eq}</div>`:''}<p>${nb(s.t)}</p>${s.code?`<div class="big">${s.code}</div>`:''}`;
+  $('say').innerHTML=`<h2>${s.h}</h2>${s.eq?`<div class="eq">${s.eq}</div>`:''}<p>${nb(s.t)}</p>${s.code||''}`;
   $('ctl').innerHTML=`<button id="prev" ${k?'':'disabled style="visibility:hidden"'}>上一步</button><span id="cnt">${k+1} / ${T.length}</span><button id="skip">直接寫</button><button id="next" class="main">${k==T.length-1?'開始寫程式':'下一步'}</button>`;return}
   const C=CODE[lv],r=RES[lv],x=r?.t?.[r.k],m=x?x.m:TESTS[lv][0],size=q=>lv==3?`寬 ${q.m.n} 高 ${q.m.h}`:`地圖 ${r.t.indexOf(q)+1}`;
   board(x?{...m,d:x.dp}:m,{idx:99,shown:x?range(0,Math.min(x.dp.length,m.w.length)):[],cur:x?.c,routes:x?.ok?[[m.p,'red']]:[]});
-  const msg=!r?C.t:r.need?`還有 ${r.need} 個黃色空格沒有選。`:x&&!x.ok?x.msg:r.near?`答案都對，但只是剛好沒出錯。最下面一排是 1 到 ${m.n} 號，「i &lt;」後面要比 ${m.n} 多 1，才會包含整排。`:r.k?`這張地圖算對了，最多是 ${x.m.d.at(-1)}。`:C.good;
+  const msg=!r?C.t:r.need?`還有 ${r.need} 個黃色空格沒有選。點空格就能選答案。`:x&&!x.ok?x.msg:r.near?`答案都對，但只是剛好沒出錯。最下面一排是 1 到 ${m.n} 號，「i &lt;」後面要比 ${m.n} 多 1，才會包含整排。`:r.k?`這張地圖算對了，最多是 ${x.m.d.at(-1)}。`:C.good;
+  const sx=$('say').querySelector('.sb3')?.scrollLeft||0;
   $('say').innerHTML=`<h2>${r?.pass&&x.ok&&!r.k?'成功！':C.h}</h2><p class="${r&&(r.need||r.near||x&&!x.ok)?'fb r':''}">${msg}</p>${C.dl&&!r?`<div class="dl"><span><b>${C.dl[0]}</b>：${C.dl[1]}</span><span><b>${C.dl2[0]}</b>：${C.dl2[1]}</span></div>`:''}
   <div class="row"><button id="exec" class="main">執行</button><button id="reset">重來</button>${lv==1||lv==2?'<button id="newq">換一題</button>':''}${r?.t?r.t.map((q,i)=>`<button class="chip" data-t="${i}" aria-pressed="${i==r.k}">${size(q)} ${q.ok?'✓':'✗'}</button>`).join(''):''}</div>
-  ${lv==3&&r?.pass?`<div class="row"><label>寬 <select id="fw">${range(2,9).map(v=>`<option ${v==free[0]?'selected':''}>${v}</option>`).join('')}</select></label><label>高 <select id="fh">${range(2,8).map(v=>`<option ${v==free[1]?'selected':''}>${v}</option>`).join('')}</select></label><button id="try">用這個大小試跑</button></div>`:''}${blocks(m)}`;
+  ${lv==3&&r?.pass?`<div class="row"><label>寬 <select id="fw">${range(2,9).map(v=>`<option ${v==free[0]?'selected':''}>${v}</option>`).join('')}</select></label><label>高 <select id="fh">${range(2,8).map(v=>`<option ${v==free[1]?'selected':''}>${v}</option>`).join('')}</select></label><button id="try">用這個大小試跑</button></div>`:''}<p class="tip phone">積木比較寬，可以左右滑動。點有虛線框的空格選答案。</p>${blocks(m)}`;$('say').querySelector('.sb3').scrollLeft=sx;
   $('ctl').innerHTML=`<button id="notes">再看說明</button>${r?.pass&&lv<3?'<button id="up" class="main">下一關</button>':''}`}
 function stop(){clearInterval(timer);timer=0}
 function go(l,md,k){stop();lv=l;mode=md;fb='';run=1;if(k!==undefined)pos[l]=k;draw();const h=where();if(location.hash!=h)location.hash=h}
@@ -514,6 +550,7 @@ if(window.claude||/claude/.test(location.hostname)){document.querySelectorAll('#
 const hot=window.claude?.hot;hot?.snapshot(()=>({lv,mode,pos,G,SL,QS,cp}));
 const start=d=>{if(d&&d.pos){lv=d.lv;mode=d.mode;pos=d.pos.map((k,i)=>Math.min(k,L[i].length-1));G=(d.G||[]).map(g=>g?.num?g:0);if(d.QS&&d.SL){setQ(1,d.QS[1]);setQ(2,d.QS[2]);SL.forEach((a,i)=>SL[i]=d.SL[i]||a)}d.cp?.forEach((v,i)=>cp[i]=v)}else{const h=fromHash();if(h)jump(h)}draw()};
 hot?.ready?hot.ready(start):start(hot?.data);
+document.fonts?.ready.then(()=>draw()); // 字型載入後重算積木寬度
 }
 </script>
 </body>

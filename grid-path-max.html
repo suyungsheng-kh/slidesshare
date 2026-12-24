@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>走地圖拿最多</title>
+<meta name="claude:search" content="國中資訊課的動態規劃互動教材，用走地圖的方式從 2×2、3×3、4×4 進階到 5×5。每一關先逐步解說一個新觀念，再在隨機地圖上點出總和最大的路線並拿星星，最後填空改寫 Scratch 積木，讓程式適用任何大小的地圖。畫面是黃色棋盤、白色格子和一個小機器人。也可稱為格子路徑問題、最大路徑和、DP 入門遊戲。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1830);--ink:light-dark(#1d1a33,#f6f3ff);--soft:light-dark(#56516e,#bdb6d6);--line:light-dark(#ded9ea,#403a60);--field:light-dark(#ffc933,#5a4300);--onfield:light-dark(#1d1a33,#fff3cf);--cell:light-dark(#fff,#2a2545);--red:light-dark(#d92b3a,#ff7a84);--blue:light-dark(#2450d8,#8fabff);--redbg:light-dark(#ffe3e5,#54202c);--bluebg:light-dark(#dfe7ff,#26346e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,p{margin:0}
+button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.2;min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--cell);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+button:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+@media(hover:hover){button:hover{background:var(--bluebg);color:var(--ink)}button.main:hover,button[aria-pressed=true]:hover{background:var(--red);color:var(--bg)}}#board:focus{outline:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding-block:18px 14px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font-weight:900;font-size:clamp(30px,3.6vw,44px);line-height:1.1}
+header p{color:var(--soft)}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1 1 400px;max-width:600px}
+#tabs button{display:grid;gap:4px;justify-items:center;padding:8px 4px;border-color:var(--line)}
+#tabs b{font:600 22px/1 Fredoka,"Noto Sans TC",sans-serif}
+#tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.st{display:flex;gap:2px}.st svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}.st .on{fill:var(--field);stroke:var(--field)}
+#tabs [aria-pressed=true] .on{fill:#ffc933;stroke:#ffc933}
+</style>
+<header><div class="wrap">
+  <div><h1>走地圖拿最多</h1><p>從家走到旗子，只能向右或向上。把經過的數字加起來，越大越好。</p></div>
+  <nav id="tabs" aria-label="選擇地圖大小"></nav>
+</div></header>
+
+<style>
+#stage{background:var(--field);padding-block:clamp(14px,2vw,28px)}
+#stage .wrap{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(16px,2.4vw,40px);align-items:start}
+#board{display:block;width:100%;max-width:min(100%,calc(74vh*var(--r,1)));margin-inline:auto;height:auto}
+#board text{font-family:Fredoka,"Noto Sans TC",sans-serif;font-weight:600;fill:var(--ink);paint-order:stroke;stroke-linejoin:round}
+#board .tap{cursor:pointer}
+#panel{background:var(--bg);border-radius:18px;padding:clamp(16px,2vw,28px);display:grid;gap:14px;align-content:start}
+#mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#mode button{padding-inline:4px}
+#mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#say{display:grid;gap:10px;min-height:min(250px,36vh);align-content:start}
+#say h2{font-weight:900;font-size:clamp(23px,2.2vw,31px);line-height:1.3}
+#say p{font-size:clamp(17px,1.5vw,21px)}
+.eq{font:600 clamp(22px,2.2vw,31px)/1.45 Fredoka,"Noto Sans TC",sans-serif}
+.eq span{display:block}.r{color:var(--red)}.b{color:var(--blue)}
+.fb{font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#ctl{background:var(--bg);padding-top:6px}
+#ctl .main{flex:1}
+#cnt{font:500 17px Fredoka,sans-serif;color:var(--soft);min-width:3.6em;text-align:center}
+#bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}#bar i{display:block;height:100%;background:var(--red)}
+@media(max-width:679px){#stage .wrap{grid-template-columns:minmax(0,1fr)}#say{min-height:0}#ctl{position:sticky;bottom:0;padding-block:10px;z-index:2}#board{max-width:min(100%,calc(56vh*var(--r,1)))}#ctl:empty{display:none}}
+.code{display:grid;gap:2px;font-weight:500;font-size:14px;line-height:1.35;color:#fff}
+.code div{border-radius:6px;padding:2px 9px;width:fit-content;max-width:100%}
+.c{background:#a65f00}.v{background:#b04a00}.l{background:#b83a0e}
+.code section{display:grid;gap:2px;border-left:9px solid #a65f00;padding-left:5px;border-radius:0 0 0 6px}
+.code .on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--red);z-index:1}
+.code select{font:700 16px/1 "Noto Sans TC",sans-serif;height:32px;border-radius:16px;border:2px solid #fff;background:#fff;color:#1d1a33;padding:0 6px;margin:1px 2px}.code select:focus-visible{outline:4px solid var(--blue)}.code select.no{background:#ffe08a}
+.g{background:#c2185b}.chip{min-height:44px;font-size:16px;padding:6px 12px;border-color:var(--line)}.chip[aria-pressed=true]{border-color:var(--ink);background:var(--cell)!important;color:var(--ink)!important}.dl{display:grid;gap:2px;font-size:16px;color:var(--soft)}.dl b{color:var(--blue)}#say label{display:inline-flex;gap:6px;align-items:center;font-weight:700}#say label select{font:700 18px "Noto Sans TC",sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--cell);color:var(--ink);padding:0 10px}
+@media(min-width:680px){#board{position:sticky;top:12px}}
+.bars{display:grid;gap:8px}.bars>div{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center;font-size:16px}
+.bars b{font:600 18px Fredoka,sans-serif}
+.bars i{display:block;height:14px;border-radius:4px;min-width:3px}.bars .n{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:2px 8px;align-items:center;line-height:1.3}
+</style>
+<main id="stage"><div class="wrap">
+  <svg id="board" viewBox="0 0 220 220" role="group" aria-label="地圖" tabindex="-1"></svg>
+  <div id="panel">
+    <div id="mode"><button id="m0" aria-pressed="true">看解說</button><button id="m1" aria-pressed="false">換你挑戰</button><button id="m2" aria-pressed="false">寫程式</button></div>
+    <div id="bar"><i></i></div>
+    <div id="say" aria-live="polite"></div>
+    <div id="ctl" class="row"></div>
+  </div>
+</div></main>
+
+<style>
+#sum{padding-block:clamp(28px,4vw,56px)}
+#sum h2{font-weight:900;font-size:clamp(24px,2.6vw,34px);line-height:1.25;margin-bottom:18px}
+#sum ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:10px}
+#sum li{border-top:8px solid var(--field);padding-top:12px;display:grid;gap:4px;align-content:start}
+#sum li b{font:600 26px/1.2 Fredoka,sans-serif}#sum li strong{font-size:19px;line-height:1.4}
+#sum li span{color:var(--soft);font-size:16px}
+@media(min-width:900px){#sum li:nth-child(1){min-height:220px}#sum li:nth-child(2){min-height:255px}#sum li:nth-child(3){min-height:290px}#sum li:nth-child(4){min-height:325px}}
+@media(max-width:899px){#sum ol{grid-template-columns:1fr 1fr;align-items:start;gap:22px 16px}}
+#name{margin-top:26px;font-size:clamp(17px,1.5vw,21px);max-width:44em}
+#sum li .w{font:700 15px "Noto Sans TC",sans-serif;color:var(--ink);background:var(--field);color:var(--onfield);border-radius:6px;padding:1px 7px;margin-right:6px}
+#use{background:var(--ink);color:var(--bg);padding-block:clamp(24px,3vw,44px)}
+#use .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px 36px}
+#use h3{font-size:20px;font-weight:900;line-height:1.4}
+</style>
+<section id="sum"><div class="wrap">
+  <h2>每一關只多學一件事</h2>
+  <ol>
+    <li><b>2×2</b><strong>左邊和下面，挑大的</strong><span>站在旗子往回看，只可能從這兩格走來。</span><span><b class="w">寫程式</b>一格一格寫出來。</span></li>
+    <li><b>3×3</b><strong>每格立一塊牌子</strong><span>牌子寫著：走到這一格，最多能拿多少金幣。</span><span><b class="w">寫程式</b>用「重複」和變數 i，把九格縮成一段。</span></li>
+    <li><b>4×4</b><strong>倒著走，找出路線</strong><span>牌子都算好後，從旗子一路往大的那邊退回家。</span><span><b class="w">寫程式</b>拿 3×3 的程式來改，找出要換的數字。</span></li>
+    <li><b>5×5</b><strong>編號，交給程式算</strong><span>號碼減 1 是左邊那格，減 5 是下面那格，程式就找得到鄰居。</span><span><b class="w">寫程式</b>把數字換成「寬」和「高」，任何大小都能用。</span></li>
+  </ol>
+  <p id="name">立牌子的方法有個正式名字，叫<b>動態規劃</b>（英文簡稱 DP）。意思是把大問題拆成一格一格的小問題，算過的答案先記下來，後面直接拿來用，不必重算。</p>
+</div></section>
+<section id="use"><div class="wrap">
+  <div><h3>看解說</h3><p>按「下一步」，或用鍵盤的 ← → 換步驟。看到「？」先自己猜，再點格子回答。</p></div>
+  <div><h3>換你挑戰</h3><p>點藍色格子往前走，走錯可以退一步。星星只記在這台電腦，換電腦要重新拿。</p></div>
+  <div><h3>寫程式</h3><p>選好空格再按「執行」。算錯的格子會變紅色，看提示找出要改的積木。</p></div>
+  <div><h3>和同學比賽</h3><p>看同一張地圖，各自寫下路線和加起來的數字，再走一遍，看誰拿得最多。</p></div>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const MAPS=[[[0,5],[3,4]],[[0,2,9],[4,1,8],[3,5,6]],[[0,6,3,9],[5,2,6,4],[8,8,7,1],[3,1,8,8]],[[0,8,5,1,7],[5,1,8,4,6],[8,7,2,5,1],[6,5,9,4,7],[1,7,8,9,3]]];
+const ROUTES=[2,6,20,70];
+const solve=w=>{const n=w[0].length,h=w.length,d=w.map(r=>r.map(()=>0));
+  for(let y=0;y<h;y++)for(let x=0;x<n;x++)d[y][x]=w[y][x]+Math.max(x?d[y][x-1]:-1,y?d[y-1][x]:-1,x||y?-1:0);
+  let x=n-1,y=h-1;const p=[y*n+x];
+  while(x||y){if(!y||(x&&d[y][x-1]>=d[y-1][x]))x--;else y--;p.unshift(y*n+x)}
+  return{n,h,w:w.flat(),d:d.flat(),p}};
+const greedy=m=>{let c=0,p=[0];const{n,w}=m;while(c<n*n-1){const r=c%n<n-1?w[c+1]:-1,u=c+n<n*n?w[c+n]:-1;c+=r>u?1:n;p.push(c)}return p};
+const total=(m,p)=>p.reduce((s,c)=>s+m.w[c],0);
+const adds=(m,p)=>p.slice(1).map(c=>m.w[c]).join(' + ')+' = '+total(m,p);
+const range=(a,b)=>Array.from({length:b-a},(_,i)=>a+i);
+const M=MAPS.map(solve);
+
+const ask=(m,c,sh)=>{const n=m.n,l=m.d[c-1],u=m.d[c-n],big=l>u?c-1:c-n;return[
+  {h:'左邊還是下面？',t:`左邊的牌子寫 <b class="b">${l}</b>，下面的牌子寫 <b class="b">${u}</b>。從哪邊走過來，拿到的比較多？點地圖上的藍色格子回答。`,shown:sh,cur:c,cand:[c-1,c-n],ans:big},
+  {h:`挑${l>u?'左邊':'下面'}，因為 ${Math.max(l,u)} 比較大`,eq:`${Math.max(l,u)} + ${m.w[c]} = ${m.d[c]}`,t:`${Math.max(l,u)} 是${l>u?'左邊':'下面'}牌子上的數字，${m.w[c]} 是這格的金幣。加起來就是這格的新牌子。`,shown:[...sh,c],cur:c,cand:[big],from:big}]};
+const L=[];
+{const m=M[0],A=[0,1,3],B=[0,2,3];L.push([
+  {h:'先認識地圖',t:'機器人從左下角的家出發，要走到右上角的旗子。每一步只能<b>向右</b>或<b>向上</b>。左上角的數字是這格的<b>金幣數</b>。家裡沒有金幣，旗子那格有，也要算進去。',bot:0},
+  {h:'第一條路：右、上',eq:adds(m,A),t:'經過的每一格都要加，旗子那格也要加。',routes:[[A,'blue']],bot:3},
+  {h:'第二條路：上、右',eq:adds(m,B),t:'2×2 只有這兩條路。',routes:[[B,'blue']],bot:3},
+  {h:'比一比，走右、上比較多',eq:'<span class="r">9 比 7 大</span>',t:'只有兩條路，全部算出來比就好。可是地圖一變大，路會多到算不完，所以要換個想法。',routes:[[A,'red'],[B,'gray']]},
+  {h:'站在旗子那格，往回看',t:'走到旗子的前一步，一定是從<b>左邊</b>或<b>下面</b>來的，沒有第三種。先看走到這兩格時，各拿了多少金幣：左邊 3，下面 5。',shown:[0,1,2],cur:3,cand:[2,1]},
+  {h:'挑大的，再加自己',eq:'5 + 4 = <span class="r" style="display:inline">9</span>',t:'下面的 5 比左邊的 3 大，所以從下面走來，再加上旗子這格的 4。不用比整條路，只要比兩個數字。後面每一關都用這一招。',shown:[0,1,2,3],cur:3,cand:[1],from:1}])}
+{const m=M[1],G=greedy(m);const s=[
+  {h:'3×3 有 6 條路',t:'先試一個聽起來很聰明的辦法：<b>每一步都挑眼前比較大的</b>。看看會拿到多少。',bot:0},
+  {h:'第一步：4 比 2 大，往上',t:'右邊是 2，上面是 4，所以往上走。',routes:[[G.slice(0,2),'blue']],bot:G[1],cand:[1,3]},
+  {h:'第二步：3 比 1 大，再往上',t:'右邊是 1，上面是 3，還是往上走。',routes:[[G.slice(0,3),'blue']],bot:G[2],cand:[4,6]},
+  {h:'剩下只能往右',eq:adds(m,G),t:'已經走到最上排，沒得選了。18 是最多的嗎？',routes:[[G,'blue']],bot:8},
+  {h:'其實可以拿到 25',eq:`<span class="r">${adds(m,m.p)}</span>`,t:'只看眼前，會因為 2 太小就放棄右邊，沒發現後面藏著 9 和 8。這種「每一步只挑眼前最大」的方法叫<b>貪婪法</b>，很快，但不一定拿到最多。',routes:[[m.p,'red'],[G,'gray']]},
+  {h:'新方法：每格立一塊牌子',t:'格子中間的大數字就是牌子，意思是「從家走到這裡，<b>最多</b>可以拿多少金幣」。在家還沒出發，所以是 0。',shown:[0],cur:0},
+  {h:'最下面一排，只能從左邊來',eq:'0 + 2 = 2<span>2 + 9 = 11</span>',t:'這一排的下面沒有格子，不用選，一路往右加就好。',shown:[0,1,2],hl:[1,2]},
+  {h:'最左邊一欄，只能從下面來',eq:'0 + 4 = 4<span>4 + 3 = 7</span>',t:'這一欄的左邊沒有格子，也不用選，一路往上加就好。',shown:[0,1,2,3,6],hl:[3,6]}];
+  let sh=[0,1,2,3,6];for(const c of[4,5,7,8]){s.push(...ask(m,c,sh));sh=[...sh,c]}
+  s.push({h:'旗子的牌子就是答案：25',t:'每塊牌子只算一次，就知道最多能拿 25。不過牌子只說「最多拿多少」，沒說要怎麼走。路線怎麼找？下一關見。',shown:range(0,9),cur:8});L.push(s)}
+{const m=M[2],n=4,s=[
+  {h:'4×4 有 20 條路',t:'方法完全一樣，一塊一塊立牌子。這關多學一件事：<b>把路線找出來</b>。',bot:0},
+  {h:'先填不用選的兩邊',eq:'最下面一排：0、6、9、18<span>最左邊一欄：0、5、13、16</span>',t:'最下面一排只能從左邊來，最左邊一欄只能從下面來，一路加上去就好。',shown:[0,1,2,3,4,8,12],hl:[1,2,3,4,8,12]}];
+  let sh=[0,1,2,3,4,8,12];for(const c of[5,6,7]){s.push(...ask(m,c,sh));sh=[...sh,c]}
+  for(const y of[2,3]){const cs=[1,2,3].map(x=>y*n+x);sh=[...sh,...cs];
+    s.push({h:y==2?'由下往上第三排，照著做':'最上面一排，也照著做',eq:cs.map(c=>`<span>${Math.max(m.d[c-1],m.d[c-n])} + ${m.w[c]} = ${m.d[c]}</span>`).join(''),t:'先自己算算看，再對照地圖。每格都一樣：左邊和下面挑大的，再加上這格的金幣。',shown:sh,hl:cs})}
+  s.push({h:'最多 44，那要怎麼走？',t:'線索就在牌子上。我們從旗子<b>倒著走</b>回家：算牌子時是挑大的那邊，所以現在也往大的那邊退回去。',shown:range(0,16),cur:15,bot:15});
+  const q=[...m.p].reverse();
+  for(let i=0;i<q.length-1;i++){const c=q[i],l=c%n?m.d[c-1]:null,u=c>=n?m.d[c-n]:null,left=q[i+1]==c-1;
+    if(l!==null&&u!==null)s.push({h:`${left?'左邊':'下面'}的 ${Math.max(l,u)} 比較大，往${left?'左':'下'}退一格`,t:`剛才站在牌子 ${m.d[c]} 這格。它的左邊是 ${l}，下面是 ${u}，所以是從${left?'左邊':'下面'}走過來的。`,shown:range(0,16),cand:[c-1,c-n],routes:[[q.slice(0,i+2).reverse(),'red']],bot:q[i+1]});
+    else{s.push({h:'退到最左邊一欄，一路往下回家',t:'最左邊一欄只能從下面來，不用再比了。',shown:range(0,16),routes:[[m.p,'red']],bot:0});break}}
+  s.push({h:'改從家開始念，就是拿最多的路線',eq:`<span class="r">上、上、右、右、上、右</span>${adds(m,m.p)}`,t:`如果每一步只挑眼前最大的，這張地圖只能拿到 ${total(m,greedy(m))}。`,shown:range(0,16),routes:[[m.p,'red']],bot:15});L.push(s)}
+{const m=M[3];L.push([
+  {h:'5×5 有 70 條路，格子只有 25 個',t:'立牌子的方法一樣能用，只是自己算會累，所以交給程式算。這關要學的是：<b>怎麼讓程式看懂地圖</b>。',bot:0},
+  {h:'把格子編號，排成一長條',t:'Scratch 用「清單」存很多數字，但清單是一長條，沒有上下左右。所以先幫格子編號：從最下面一排開始，由左到右，一排接一排，編成 1 到 25 號。',idx:1},
+  {h:'用編號找鄰居',eq:'左邊：13 − 1 = 12<span>下面：13 − 5 = 8</span>',t:'以 13 號為例。左邊那格的號碼少 1。下面那格剛好差一整排，一排有 5 格，所以少 5。一排有幾格，就叫做地圖的<b>寬</b>。',idx:1,cur:12,cand:[11,7]},
+  {h:'小心，6 號的左邊不是 5 號',t:'6 − 1 = 5，可是 5 號在最右邊，沒有和 6 號相連。所以最左邊一欄要另外處理。怎麼認出來？看 6、11、16、21，除以 5 都<b>餘 1</b>。',idx:1,cur:5,cand:[4]},
+  {h:'複習程式裡的四個名字',eq:'<span><b class="b">i</b>：現在算到幾號</span><span><b class="b">權重</b>：每格左上角的金幣數</span><span><b class="b">dp</b>：每塊牌子上的數字</span><span><b class="b">最佳</b>：左邊和下面，比較大的那個</span>',t:'用 13 號當例子：i 是 13，權重是 2。左邊 20、下面 21，所以最佳是 21。21 + 2 = 23，就把 23 加進 dp 清單。',idx:1,shown:range(0,13),cur:12,cand:[11,7]},
+  {h:'看程式一格一格算',run:1,idx:1},
+  {h:'倒著走回家，得到路線的號碼',eq:`<span class="r">${m.p.map(c=>c+1).join('、')}</span>${adds(m,m.p)}`,t:`跟 4×4 一樣，從 25 號往大的那邊退回 1 號，再從 1 號開始念。如果每一步只挑眼前最大的，只能拿到 ${total(m,greedy(m))}。`,idx:1,shown:range(0,25),routes:[[m.p,'red']]},
+  {h:'地圖越大，立牌子越省力',bars:1,idx:0,shown:range(0,25),routes:[[m.p,'red']],bot:24}])}
+
+let lv=0,mode=0,pos=[0,0,0,0],fb='',run=1,timer=0,stars=[0,0,0,0],G=[];
+try{const s=JSON.parse(localStorage.getItem('map-walk-stars'));if(Array.isArray(s)&&s.length==4)stars=s.map(v=>Math.min(3,Math.max(0,v|0)))}catch(e){}
+const save=()=>{try{localStorage.setItem('map-walk-stars',JSON.stringify(stars))}catch(e){}};
+const star=on=>`<svg viewBox="0 0 24 24" class="${on?'on':''}" aria-hidden="true"><path d="M12 2.8l2.9 6 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.700l6.500-.9z"/></svg>`;
+
+function newMap(n){for(;;){const w=range(0,n).map(()=>range(0,n).map(()=>1+Math.floor(Math.random()*9)));w[0][0]=0;const m=solve(w);
+  if(n==2?w[0][1]!=w[1][0]:total(m,greedy(m))<m.d[n*n-1])return{m,p:[0],tries:0,done:0,msg:''}}}
+
+function board(m,s){
+  const n=m.n,H=m.h,S=100,P=8,X=c=>P+(c%n)*S+S/2,Y=c=>P+(H-1-Math.floor(c/n))*S+S/2,has=(a,c)=>(a||[]).includes(c);
+  const col={red:'var(--red)',blue:'var(--blue)',gray:'var(--soft)'};let a='',b='',t='';
+  for(let c=0;c<n*H;c++){
+    const cur=s.cur===c,cd=has(s.cand,c),h=has(s.hl,c),tap=has(s.tap,c);
+    a+=`<rect x="${X(c)-46}" y="${Y(c)-46}" width="92" height="92" rx="14" fill="${cur?'var(--redbg)':cd||h?'var(--bluebg)':'var(--cell)'}" stroke="${cur?'var(--red)':cd||h?'var(--blue)':'var(--onfield)'}" stroke-width="${cur||cd||h?5:2}" ${tap&&!cd?'stroke-dasharray="9 7"':''}/>`;
+    if(c)t+=`<text x="${X(c)-37}" y="${Y(c)-17}" font-size="29" stroke="var(--cell)" stroke-width="5">${m.w[c]}</text>`;
+    else if(!(s.bot===0&&s.shown))t+=`<path d="M${X(c)-(s.idx?43:22)} ${Y(c)-16}l22-20 22 20h-7v20h-30v-20z" fill="var(--soft)"/>`;
+    if(c==n*H-1&&!s.idx&&!(s.bot===c&&s.shown))t+=`<path d="M${X(c)+16} ${Y(c)-8}v-30l22 9-22 9" fill="var(--red)" stroke="var(--red)" stroke-width="4" stroke-linejoin="round"/>`;
+    if(has(s.shown,c))t+=`<text x="${X(c)}" y="${Y(c)+(c?25:36)}" font-size="42" text-anchor="middle" stroke="var(--cell)" stroke-width="8" style="fill:${cur?'var(--red)':'var(--ink)'}">${m.d[c]}</text>`;
+    else if(cur&&s.ans!==undefined)t+=`<text x="${X(c)}" y="${Y(c)+25}" font-size="42" text-anchor="middle" style="fill:var(--red)">？</text>`;
+    if(s.idx)t+=`<text x="${X(c)+38}" y="${Y(c)-20}" font-size="19" text-anchor="end" stroke="var(--cell)" stroke-width="5" style="fill:var(--blue)">${c+1}號</text>`;
+  }
+  (s.routes||[]).slice().reverse().forEach(([p,k],i,A)=>{const o=A.length>1?(i?-7:7):0,w=k=='gray'?7:11;
+    if(p.length>1)b+=`<polyline points="${p.map(c=>(X(c)+o)+','+(Y(c)+o)).join(' ')}" fill="none" stroke="${col[k]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${k=='gray'?'stroke-dasharray="2 14"':''} opacity=".8"/>`});
+  if(s.from!==undefined){const c=s.cur,f=s.from,dx=Math.sign(X(c)-X(f)),dy=Math.sign(Y(c)-Y(f)),x=X(f)+dx*50,y=Y(f)+dy*50;
+    t+=`<path d="M${x-dx*20} ${y-dy*20}L${x+dx*16} ${y+dy*16}M${x+dx*4-dy*12} ${y+dy*4-dx*12}L${x+dx*16} ${y+dy*16}L${x+dx*4+dy*12} ${y+dy*4+dx*12}" fill="none" stroke="var(--red)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`}
+  if(s.bot!==undefined){const c=s.bot;
+    t+=`<g transform="translate(${X(c)+(s.shown?25:0)} ${Y(c)+(s.shown?-18:20)}) scale(${s.shown?.66:1.1})"><path d="M0-20v-9" stroke="#1d1a33" stroke-width="3"/><circle cy="-30" r="4" fill="#d92b3a"/><rect x="-20" y="-20" width="40" height="31" rx="9" fill="#5b7cf0" stroke="#1d1a33" stroke-width="3"/><circle cx="-8" cy="-7" r="4.500" fill="#fff"/><circle cx="8" cy="-7" r="4.500" fill="#fff"/><path d="M-7 3h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-10 13v6M10 13v6" stroke="#1d1a33" stroke-width="7"/></g>`}
+  for(const c of s.tap||[])t+=`<rect class="tap" data-c="${c}" role="button" tabindex="0" aria-label="${s.ans!==undefined?'選'+(c==s.cur-1?'左邊':'下面')+' '+m.d[c]:'走到數字 '+m.w[c]}" x="${X(c)-46}" y="${Y(c)-46}" width="92" height="92" rx="14" fill="transparent"/>`;
+  const svg=$('board'),f=svg.contains(document.activeElement);
+  svg.style.setProperty('--r',n/H);svg.setAttribute('viewBox',`0 0 ${n*S+2*P} ${H*S+2*P}`);svg.innerHTML=a+b+t;if(f)svg.focus({preventScroll:true});
+}
+
+function code(k){const d=M[3].d,up=k>6&&k%5!=1&&d[k-6]>d[k-2],g=k==1?0:k<6?1:k%5==1?2:3,on=j=>g==j?'on':'';
+  return`<div class="code"><div class="c ${on(0)}">如果 i = 1 那麼</div><section><div class="v ${on(0)}">變數 最佳 設為 0</div></section><div class="c">否則</div><section>
+  <div class="c ${on(1)}">如果 i &lt; 寬 + 1 那麼</div><section><div class="v ${on(1)}">變數 最佳 設為 dp 的第 i − 1 項</div></section><div class="c">否則</div><section>
+  <div class="c ${on(2)}">如果 i 除以 寬 的餘數 = 1 那麼</div><section><div class="v ${on(2)}">變數 最佳 設為 dp 的第 i − 寬 項</div></section><div class="c">否則</div><section>
+  <div class="v ${on(3)}">變數 最佳 設為 dp 的第 i − 1 項</div><div class="c ${on(3)}">如果 dp 的第 i − 寬 項 &gt; 最佳 那麼</div><section><div class="v ${up?'on':''}">變數 最佳 設為 dp 的第 i − 寬 項</div></section></section></section></section>
+  <div class="l">添加 最佳 + 權重的第 i 項 到 dp</div></div>`}
+const BARS=[['2×2',2,4],['3×3',6,9],['4×4',20,16],['5×5',70,25],['10×10',48620,100]];
+function runView(m){const c=run-1,n=5,g=run==1?0:run<6?1:run%5==1?2:3,b=run==1?0:g==1?m.d[c-1]:g==2?m.d[c-n]:Math.max(m.d[c-1],m.d[c-n]);
+  const why=['從家開始，是 0','最下面一排，從左邊來','最左邊一欄，從下面來',`左邊 ${m.d[c-1]}、下面 ${m.d[c-n]}，挑大的`][g];
+  board(m,{idx:1,shown:range(0,run),cur:c,cand:g==0?[]:g==1?[c-1]:g==2?[c-n]:[c-1,c-n]});
+  return`<h2>${run} 號：${why}</h2><div class="row"><div class="eq" style="flex:1 0 6.2em">${b} + ${m.w[c]} = ${m.d[c]}</div><button id="play">${timer?'暫停':run==25?'再播一次':'自動播放'}</button><button id="one">跑一格</button></div>${code(run)}`}
+
+function draw(){
+  $('tabs').innerHTML=MAPS.map((w,i)=>`<button data-l="${i}" aria-pressed="${i==lv}" aria-label="${w.length}×${w.length}，${stars[i]} 顆星"><b>${w.length}×${w.length}</b><span class="st">${[1,2,3].map(k=>star(stars[i]>=k)).join('')}</span></button>`).join('');
+  $('m0').setAttribute('aria-pressed',!mode);$('m1').setAttribute('aria-pressed',mode==1);$('m2').setAttribute('aria-pressed',mode==2);$('m2').textContent=done[lv]?'寫程式 ✓':'寫程式';
+  $('bar').style.display=mode?'none':'';
+  if(mode==2)return coding();if(mode)return game();
+  const S=L[lv],k=pos[lv],s=S[k],m=M[lv],last=k==S.length-1;
+  $('bar').firstElementChild.style.width=(k+1)/S.length*100+'%';
+  if(s.run)$('say').innerHTML=runView(m);
+  else{
+    board(m,{...s,tap:s.ans!==undefined?s.cand:[]});
+    $('say').innerHTML=`<h2>${s.h}</h2>${s.eq?`<div class="eq">${s.eq}</div>`:''}${s.t?`<p>${s.t}</p>`:''}${s.bars?`<div class="bars">${BARS.map(([a,r,c])=>`<div><b>${a}</b><div class="n"><i style="background:var(--red);width:${Math.min(100,r/100*70)}%"></i><span>${r.toLocaleString()} 條路${r>1000?'（長到畫不下）':''}</span><i style="background:var(--blue);width:${c/100*70}%"></i><span>${c} 格</span></div></div>`).join('')}</div><p>紅色是一條一條算要算幾條路，藍色是立牌子要算幾格。10×10 有四萬多條路，立牌子只要算 100 格。</p>`:''}${fb?`<p class="fb r">${fb}</p>`:''}`;
+  }
+  $('ctl').innerHTML=`<button id="prev" ${k?'':'disabled style="visibility:hidden"'}>上一步</button><span id="cnt">${k+1} / ${S.length}</span><button id="next" class="main">${last?'換你挑戰':s.ans!==undefined?'公布答案':'下一步'}</button>`;
+}
+function game(){
+  const g=G[lv]||(G[lv]=newMap(lv+2)),{m,p}=g,n=m.n,c=p[p.length-1],sum=total(m,p),end=c==n*n-1;
+  const tap=g.done||end?[]:[c%n<n-1?c+1:-1,c+n<n*n?c+n:-1].filter(v=>v>0);
+  board(m,g.done==2?{shown:range(0,n*n),routes:[[m.p,'red']],bot:n*n-1}:{routes:[[p,g.done?'red':'blue']],bot:c,tap,cand:tap});
+  $('say').innerHTML=`<h2>${g.done==1?'成功，這就是最多的！':g.done==2?'這條路拿最多':end?'到了，但還有更好的路':'點藍色格子前進'}</h2><div class="eq">${g.done==2?adds(m,m.p):p.length>1?adds(m,p):'目前 0'}</div><p>${g.done==1?`拿到 ${g.got} 顆星。換一張地圖，再試一次。`:g.done==2?'看過解答的地圖不能拿星星。從旗子倒著走一遍，看看是不是每一步都往大的牌子退。':end?`再多 ${m.d[n*n-1]-sum} 就是最多。按「退一步」換條路，或按「重走」從頭開始。`:'先在紙上算出每一格的牌子，再走走看。第一次就拿到最多，得三顆星；第二次兩顆；之後一顆。'}</p>`;
+  $('ctl').innerHTML=g.done?`<button id="fresh" class="main">換一張地圖</button><button id="tocode">寫程式</button>`:`<button id="undo">退一步</button><button id="again">重走</button><button id="show">看解答</button><button id="fresh">換一張地圖</button>`;
+}
+// 寫程式模式：每關一段有空格的積木，執行後和正確答案比對
+const mk=(W,H,q)=>range(0,H).map(y=>range(0,W).map(x=>{q=(q*1103515245+12345)%2147483648;return x||y?1+(q>>8)%9:0}));
+const CODE=[
+ {h:'先把 4 格一格一格寫出來',t:'格子編成 1 到 4 號。1 號是家，2 號從 1 號走來，這兩行已經寫好了。請選出 3 號和 4 號要用哪一塊牌子。',
+  dl:['權重','每格左上角的金幣數'],dl2:['dp','每塊牌子上的數字'],init:['','',''],ok:['1','3','2'],op:[['1','2'],['2','3'],['2','3']],
+  maps:[[[0,5],[3,4]],[[0,2],[6,1]],[[0,7],[8,3]]],good:'四格都對了！可是 3×3 有 9 格，也要一格一格寫嗎？下一關用「重複」來省力。'},
+ {h:'用「重複」和 i，9 格只寫一段',t:'9 格其實只有四種：家、最下面一排、最左邊一欄、其他。左邊那格的號碼少 1，下面那格少一整排，也就是少 3。最左邊的 4 號和 7 號，除以 3 都餘 1。',
+  dl:['i','現在算到幾號'],dl2:['最佳','左邊和下面，比較大的那個'],init:['','','','','',''],ok:['9','4','3','3','3','3'],op:[['3','6','9'],['4','6','9'],['1','3','9'],['1','3','9'],['1','3','9'],['1','3','9']],
+  maps:[MAPS[1],mk(3,3,11),mk(3,3,29)],good:'一段積木就算完 9 格！那這段程式可以直接拿來算 4×4 嗎？下一關試試看。'},
+ {h:'把 3×3 的程式改成 4×4',t:'這是剛才 3×3 的程式。先按「執行」，看看拿來算 4×4 會怎樣，再把跟地圖大小有關的數字換掉。',
+  init:['9','4','3','3','3','3'],ok:['16','5','4','4','4','4'],op:[['9','12','16'],['4','5','9'],['3','4'],['3','4'],['3','4'],['3','4']],
+  maps:[MAPS[2],mk(4,4,5),mk(4,4,23)],good:'改好了！但是總共改了 6 個地方，每換一次地圖就要再改一遍，還很容易漏掉。下一關用變數一次解決。'},
+ {h:'改成任何大小都能用',t:'把會跟著地圖改變的數字，換成變數。<b>寬</b>是一排有幾格，<b>高</b>是總共有幾排。程式會用五張不同大小的地圖檢查，連長方形的也要算對。',
+  init:['25','6','5','5','5','5'],ok:['寬 * 高','寬 + 1','寬','寬','寬','寬'],op:[['25','寬 + 高','寬 * 高'],['6','寬 + 1','高 + 1'],['5','寬','高'],['5','寬','高'],['5','寬','高'],['5','寬','高']],
+  maps:[MAPS[3],MAPS[1],mk(4,2,7),mk(2,5,31),mk(6,4,13)],good:'五張地圖全部算對，這個程式任何大小都能用了！以後換地圖，只要改寬、高和權重清單，中間的積木都不用動。'}];
+const TESTS=CODE.map(c=>c.maps.map(solve)),SL=CODE.map(c=>[...c.init]),RES=[],free=[6,3];
+let done=[0,0,0,0];try{const a=JSON.parse(localStorage.getItem('map-walk-code'));if(Array.isArray(a)&&a.length==4)done=a.map(v=>v?1:0)}catch(e){}
+const KIND=['家','最下面一排','最左邊一欄','其他的格子'],kind=(i,b,c)=>i==1?0:i<b?1:i%c==1?2:3;
+function compute(l,m,sl=SL[l]){const g=(a,k)=>a[k-1]||0,w=m.w,W=m.n,H=m.h;
+  const v=x=>({'寬':W,'高':H,'寬 * 高':W*H,'寬 + 高':W+H,'寬 + 1':W+1,'高 + 1':H+1})[x]??+x,dp=[];
+  if(!l){dp.push(0,w[1]);dp.push(g(dp,v(sl[0]))+w[2]);dp.push(g(dp,v(dp[2]>dp[1]?sl[1]:sl[2]))+w[3]);return dp}
+  const[A,B,C,D,E,F]=sl.map(v);
+  for(let i=1;i<=A;i++){const k=kind(i,B,C);let b=k==0?0:k==2?g(dp,i-D):g(dp,i-1);if(k==3&&g(dp,i-E)>b)b=g(dp,i-F);dp.push(b+g(w,i))}
+  return dp}
+function judge(l,m,sl=SL[l]){const dp=compute(l,m,sl),N=m.w.length,c=m.d.findIndex((d,i)=>d!==dp[i]);
+  if(c<0&&dp.length==N)return{dp,ok:1};
+  if(c<0)return{dp,msg:`地圖只有 ${N} 格，程式卻算了 ${dp.length} 次。檢查「重複」幾次。`};
+  const i=c+1;if(i>dp.length)return{dp,msg:`程式只算到 ${dp.length} 號，${i} 號以後都沒有算。檢查「重複」幾次。`};
+  const head=`${i} 號應該是 ${m.d[c]}，程式算成 ${dp[c]}。`;
+  if(!l)return{dp,c,msg:head+(i==3?'3 號的下面是幾號？':'4 號的左邊是 3 號，下面是 2 號，哪邊大就用哪邊。')};
+  const v=x=>({'寬 + 1':m.n+1,'高 + 1':m.h+1,'寬':m.n,'高':m.h})[x]??+x,a=kind(i,m.n+1,m.n),b=kind(i,v(sl[1]),v(sl[2]));
+  return{dp,c,msg:head+(a!=b?`它是「${KIND[a]}」，卻被當成「${KIND[b]}」。檢查${b==1?'「i <」':'「餘數」'}那一塊。`:`它的下面是 ${i-m.n} 號。檢查「i −」後面要減多少。`)}}
+function exec(){const S=SL[lv],e=S.filter(x=>x==='').length;
+  if(e){RES[lv]={need:e};return draw()}
+  const t=TESTS[lv].map(m=>({m,...judge(lv,m)})),bad=t.findIndex(x=>!x.ok),same=S.every((x,i)=>x==CODE[lv].ok[i]);
+  RES[lv]={t,k:bad<0?0:bad,pass:bad<0&&same,near:bad<0&&!same};
+  if(RES[lv].pass){done[lv]=1;try{localStorage.setItem('map-walk-code',JSON.stringify(done))}catch(e){}}draw()}
+function blocks(m){const C=CODE[lv],S=SL[lv],o=k=>`<select id="s${lv}-${k}" data-k="${k}" class="${S[k]===''?'no':''}" aria-label="第 ${k+1} 個空格"><option value="">？</option>${C.op[k].map(x=>`<option ${x==S[k]?'selected':''}>${x}</option>`).join('')}</select>`;
+  if(!lv)return`<div class="code"><div class="l">刪除 dp 的所有項目</div><div class="l">添加 0 到 dp</div><div class="l">添加 dp 的第 1 項 + 權重的第 2 項 到 dp</div><div class="l">添加 dp 的第 ${o(0)} 項 + 權重的第 3 項 到 dp</div>
+  <div class="c">如果 dp 的第 3 項 &gt; dp 的第 2 項 那麼</div><section><div class="l">添加 dp 的第 ${o(1)} 項 + 權重的第 4 項 到 dp</div></section><div class="c">否則</div><section><div class="l">添加 dp 的第 ${o(2)} 項 + 權重的第 4 項 到 dp</div></section></div>`;
+  return`<div class="code">${lv==3?`<div class="v">變數 寬 設為 ${m.n}</div><div class="v">變數 高 設為 ${m.h}</div>`:''}<div class="l">刪除 dp 的所有項目</div><div class="v">變數 i 設為 1</div><div class="c">重複 ${o(0)} 次</div><section>
+  <div class="c">如果 i = 1 那麼</div><section><div class="v">變數 最佳 設為 0</div></section><div class="c">否則</div><section>
+  <div class="c">如果 i &lt; ${o(1)} 那麼</div><section><div class="v">變數 最佳 設為 dp 的第 i − 1 項</div></section><div class="c">否則</div><section>
+  <div class="c">如果 i 除以 ${o(2)} 的餘數 = 1 那麼</div><section><div class="v">變數 最佳 設為 dp 的第 i − ${o(3)} 項</div></section><div class="c">否則</div><section>
+  <div class="v">變數 最佳 設為 dp 的第 i − 1 項</div><div class="c">如果 dp 的第 i − ${o(4)} 項 &gt; 最佳 那麼</div><section><div class="v">變數 最佳 設為 dp 的第 i − ${o(5)} 項</div></section></section></section></section>
+  <div class="l">添加 最佳 + 權重的第 i 項 到 dp</div><div class="v">變數 i 改變 1</div></section></div>`}
+function coding(){const C=CODE[lv],r=RES[lv],x=r?.t?.[r.k],m=x?x.m:TESTS[lv][0],size=q=>lv==3?`寬 ${q.m.n} 高 ${q.m.h}`:`地圖 ${r.t.indexOf(q)+1}`;
+  board(x?{...m,d:x.dp}:m,{idx:1,shown:x?range(0,Math.min(x.dp.length,m.w.length)):[],cur:x?.c,routes:x?.ok?[[m.p,'red']]:[]});
+  const msg=!r?C.t:r.need?`還有 ${r.need} 個黃色空格沒有選。`:x&&!x.ok?x.msg:r.near?`答案都對，但只是剛好沒出錯。最下面一排是 1 到 ${m.n} 號，「i &lt;」後面要比 ${m.n} 多 1，才會包含整排。`:r.k?`這張地圖算對了，最多是 ${x.m.d.at(-1)}。`:C.good;
+  $('say').innerHTML=`<h2>${r?.pass&&x.ok&&!r.k?'成功！':C.h}</h2><p class="${r&&(r.need||r.near||x&&!x.ok)?'fb r':''}">${msg}</p>${C.dl&&!r?`<div class="dl"><span><b>${C.dl[0]}</b>：${C.dl[1]}</span><span><b>${C.dl2[0]}</b>：${C.dl2[1]}</span></div>`:''}
+  <div class="row"><button id="exec" class="main">執行</button><button id="reset">重來</button>${r?.t?r.t.map((q,i)=>`<button class="chip" data-t="${i}" aria-pressed="${i==r.k}">${size(q)} ${q.ok?'✓':'✗'}</button>`).join(''):''}</div>
+  ${lv==3&&r?.pass?`<div class="row"><label>寬 <select id="fw">${range(2,9).map(v=>`<option ${v==free[0]?'selected':''}>${v}</option>`).join('')}</select></label><label>高 <select id="fh">${range(2,8).map(v=>`<option ${v==free[1]?'selected':''}>${v}</option>`).join('')}</select></label><button id="try">用這個大小試跑</button></div>`:''}${blocks(m)}`;
+  $('ctl').innerHTML=r?.pass&&lv<3?'<button id="up" class="main">下一關</button>':''}
+function stop(){clearInterval(timer);timer=0}
+function go(l,md,k){stop();lv=l;mode=md;fb='';run=1;if(k!==undefined)pos[l]=k;draw();const h='#map-'+(l+2);if(location.hash!=h)location.hash=h}
+function step(d){stop();fb='';const S=L[lv],k=pos[lv]+d;if(k<0)return;if(k>=S.length)return go(lv,1);pos[lv]=k;run=1;draw()}
+function move(c){const g=G[lv],{m,p}=g,n=m.n,a=p[p.length-1];if(g.done||!((c==a+1&&c%n)||c==a+n)||c>=n*n)return;p.push(c);
+  if(c==n*n-1){g.tries++;if(total(m,p)==m.d[c]){g.done=1;g.got=Math.max(1,4-g.tries);stars[lv]=Math.max(stars[lv],g.got);save()}}draw()}
+function undo(){const g=G[lv];if(!g.done&&g.p.length>1){g.p.pop();draw()}}
+function tapCell(c){if(mode==2)return;if(mode)return move(c);const s=L[lv][pos[lv]];if(s.ans===undefined)return;if(c==s.ans)return step(1);fb=`再看一次，${M[lv].d[c]} 比較小喔。`;draw()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.l,mode)};
+$('m0').onclick=()=>go(lv,0);$('m1').onclick=()=>go(lv,1);$('m2').onclick=()=>go(lv,2);
+$('say').onchange=e=>{const t=e.target;if(t.dataset.k){SL[lv][t.dataset.k]=t.value;RES[lv]=null;const id=t.id;draw();$(id)?.focus({preventScroll:true})}if(t.id=='fw')free[0]=+t.value;if(t.id=='fh')free[1]=+t.value};
+$('board').onclick=e=>{const c=e.target.dataset?.c;if(c)tapCell(+c)};
+$('panel').addEventListener('click',e=>{const id=e.target.closest('button')?.id;
+  if(id=='prev')step(-1);if(id=='next')step(1);
+  if(id=='undo')undo();if(id=='again'){G[lv].p=[0];draw()}if(id=='show'){G[lv].done=2;draw()}if(id=='fresh'){G[lv]=0;draw()}if(id=='up')go(lv+1,0,0);if(id=='tocode')go(lv,2);
+  if(id=='exec')exec();if(id=='reset'){SL[lv]=[...CODE[lv].init];RES[lv]=null;draw()}if(id=='try'){const g=solve(mk(free[0],free[1],Math.random()*1e9|0));RES[3].t.push({m:g,...judge(3,g)});RES[3].k=RES[3].t.length-1;draw()}
+  const ch=e.target.closest('.chip');if(ch){RES[lv].k=+ch.dataset.t;draw()}
+  if(id=='one'){stop();run=run<25?run+1:1;draw()}
+  if(id=='play'){if(timer)stop();else{if(run==25)run=1;timer=setInterval(()=>{if(run<25)run++;if(run==25)stop();draw()},900)}draw()}
+  if(['prev','next','play','one','undo','exec','try'].includes(id))$(id)?.focus({preventScroll:true})});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,t=e.target.dataset?.c;
+  if((k=='Enter'||k==' ')&&t){e.preventDefault();return tapCell(+t)}
+  if(mode==2)return;if(!mode){if(k=='ArrowRight'&&pos[lv]<L[lv].length-1){e.preventDefault();step(1)}if(k=='ArrowLeft'){e.preventDefault();step(-1)}return}
+  const g=G[lv],c=g.p[g.p.length-1];if(k=='ArrowRight'){e.preventDefault();move(c+1)}if(k=='ArrowUp'){e.preventDefault();move(c+g.m.n)}if(k=='ArrowLeft'||k=='ArrowDown'){e.preventDefault();undo()}});
+const fromHash=()=>{const h=/^#map-([2-5])$/.exec(location.hash);return h?h[1]-2:-1};
+addEventListener('hashchange',()=>{const l=fromHash();if(l>=0&&l!=lv)go(l,mode)});
+const hot=window.claude?.hot;hot?.snapshot(()=>({lv,mode,pos,G,SL}));
+const start=d=>{if(d&&d.pos){lv=d.lv;mode=d.mode;pos=d.pos.map((k,i)=>Math.min(k,L[i].length-1));G=d.G||[];if(d.SL)SL.forEach((a,i)=>SL[i]=d.SL[i]||a)}else if(fromHash()>=0)lv=fromHash();draw()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>

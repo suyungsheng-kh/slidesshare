@@ -52,7 +52,7 @@ header p{color:var(--soft)}
 #say p{font-size:clamp(17px,1.5vw,21px)}
 .eq{font:600 clamp(22px,2.2vw,31px)/1.45 Fredoka,"Noto Sans TC",sans-serif}
 .eq span{display:block}.r{color:var(--red)}.b{color:var(--blue)}
-.fb{font-weight:700}.eq.sm{font-size:clamp(18px,1.7vw,23px)}.cmp{display:grid;gap:8px}.cmp>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:17px;line-height:1.35}.cmp b{font:600 20px Fredoka,"Noto Sans TC",sans-serif}.cmp i{grid-column:1/-1;height:12px;border-radius:4px;min-width:3px}
+.fb{font-weight:700}.eq.sm{font-size:clamp(18px,1.7vw,23px)}.odds{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:16px;line-height:1.25}.odds b{font:600 18px Fredoka,sans-serif}.odds i{height:14px;border-radius:4px;background:var(--blue);min-width:3px}.odds span{text-align:right}.cmp{display:grid;gap:8px}.cmp>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:17px;line-height:1.35}.cmp b{font:600 20px Fredoka,"Noto Sans TC",sans-serif}.cmp i{grid-column:1/-1;height:12px;border-radius:4px;min-width:3px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #ctl{background:var(--bg);padding-top:6px}
 #ctl .main{flex:1}
@@ -149,6 +149,10 @@ const solve=w=>{const n=w[0].length,h=w.length,d=w.map(r=>r.map(()=>0));
 const peek=(m,c,k)=>{const n=m.n;if(!k||c==n*n-1)return 0;let b=0;if(c%n<n-1)b=m.w[c+1]+peek(m,c+1,k-1);if(c+n<n*n)b=Math.max(b,m.w[c+n]+peek(m,c+n,k-1));return b};
 const walk=(m,k)=>{const n=m.n,p=[0];let c=0;while(c<n*n-1){const r=c%n<n-1?m.w[c+1]+peek(m,c+1,k-1):-1,u=c+n<n*n?m.w[c+n]+peek(m,c+n,k-1):-1;c+=r>u?1:n;p.push(c)}return p};
 const greedy=m=>walk(m,1);
+// 每 100 張隨機地圖，貪婪演算法大約有幾張拿到最多（權重 1～5，事先算好）
+let guess='';
+const ODDS=[['2×2',100],['3×3',83],['4×4',66],['5×5',52],['6×6',40],['10×10',14],['20×20',1]];
+const odds=()=>`<p class="tip">每 100 張隨機地圖，大約有幾張拿到最多</p><div class="odds">${ODDS.map(([a,v])=>`<b>${a}</b><i style="width:${v}%"></i><span>${v==1?'不到 1':v} 張</span>`).join('')}</div>`;
 let ST;const stat=()=>{if(!ST){const r=rng(Date.now()|0);let a=0,b=0;for(let i=0;i<1000;i++){const m=solve(rndMap(5,5,r)),t=m.d[24];a+=total(m,walk(m,1))==t;b+=total(m,walk(m,2))==t}ST=[['貪婪演算法（只看一步）',a],['看兩步',b],['立牌子',1000]]}return ST};
 const cmp=(a,u)=>`<div class="cmp">${a.map((x,i)=>`<div><span>${x[0]}</span><b>${x[1]} ${u}</b><i style="width:${x[1]/a[a.length-1][1]*100}%;background:var(--${i==a.length-1?'red':'blue'})"></i></div>`).join('')}</div>`;
 const nb=t=>t.replace(/ (−|&lt;|=|×|\+) /g,'\u00a0$1\u00a0');
@@ -264,6 +268,11 @@ const paths=n=>{const o=[],go=p=>{const c=p[p.length-1];if(c==n*n-1)return o.pus
   {h:'和貪婪演算法比一比',cmp:[['貪婪演算法（只看一步）',total(m,G)],['看兩步',total(m,walk(m,2))],['立牌子',best]],t:'灰色虛線是貪婪演算法走的路，紅線是立牌子找到的路。',routes:[[m.p,'red'],[G,'gray']]},
   {h:'差別一：什麼時候做決定',t:'貪婪演算法只看眼前就決定，走了就<b>不能反悔</b>。立牌子先把每一格最好的結果都記下來，<b>最後</b>才倒著找出路線。',shown:all,routes:[[m.p,'red'],[G,'gray']]},
   {h:'差別二：會不會出錯',stat:1,t:'只比一張地圖不公平。這台電腦剛才隨機產生了 1000 張 5×5 的地圖，上面是每種方法<b>拿到最多</b>的張數。',shown:all},
+  {h:'2×2 的地圖，它不會出錯',eq:'5 比 3 大，往右走就對了',t:'2×2 的兩條路最後都會走到旗子，只差在中間經過哪一格。挑大的那一格，一定拿到最多。',map:M[0],routes:[[[0,1,3],'red']]},
+  {h:'只多兩格，就可能出錯',eq:'貪婪演算法：2 + 1 + 1 = 4<span class="r">最多：1 + 5 + 1 = 7</span>',t:'這張地圖寬 3、高 2。上面的 2 比右邊的 1 大，所以貪婪演算法往上走，就拿不到右下角的 5 了。',map:solve([[0,1,5],[2,1,1]]),routes:[[[0,1,2,5],'red'],[[0,3,4,5],'gray']]},
+  {h:'猜猜看：地圖越來越大呢？',t:'貪婪演算法<b>剛好拿到最多</b>的機會，會怎麼變？先猜一個，再看答案。',pick:['變高','差不多','變低'],shown:all},
+  {h:'地圖越大，越容易出錯',odds:1,t:()=>(guess?`你猜「${guess}」，${guess=='變低'?'猜對了！':'結果是變低。'}`:'')+'每走一步都可能選錯，又不能回頭。走的步數越多，全部選對就越難。',shown:all},
+  {h:'出錯，不代表很差',eq:'假設最多可以拿 100 枚<span>10×10：平均拿到 93 枚</span><span>20×20：平均拿到 91 枚</span>',t:'貪婪演算法通常拿得不少，而且很快。只是它<b>不保證</b>拿到最多。',shown:all},
   {h:'差別三：要花多少力氣',eq:'貪婪演算法：最多看 16 格<span>立牌子：算 24 塊</span><span>全部走一遍：70 條 × 8 格 = 560 格</span>',t:'這是 5×5 地圖要看的格數。立牌子只比貪婪演算法多花一點力氣，就保證拿到最多。',shown:all},
   {h:'貪婪演算法沒有用嗎？',eq:'68 元 = 50 + 10 + 5 + 1 + 1 + 1',t:'有用！要用最少的硬幣湊出 68 元，每次先拿最大的硬幣就對了。這種問題只看眼前，答案剛好是對的，而且很快。',shown:all},
   {h:'什麼時候不能只看眼前？',t:'走地圖時，現在往哪邊走，會決定後面能走到哪些格子。眼前的選擇<b>會影響後面</b>，就要用立牌子的方法。它的正式名字叫<b>動態規劃</b>。',shown:all,routes:[[m.p,'red']]}])])}
@@ -395,16 +404,16 @@ function draw(){
   const cs=[...new Set(S.map(x=>x.c))],ci=cs.indexOf(s.c);$('chap').innerHTML=cs.map((c,i)=>`<button data-p="${S.findIndex(x=>x.c==c)}" class="${i<ci?'past':''}" aria-current="${i==ci}">${c}</button>`).join('');const cu=$('chap').children[ci];$('chap').scrollLeft=cu.offsetLeft-$('chap').offsetLeft-60;
   if(s.run){$('say').innerHTML=runView(m);const bx=document.querySelector('.sb3.box'),o=bx.querySelector('.on');if(o)bx.scrollTop=Math.max(0,o.getBoundingClientRect().top-bx.getBoundingClientRect().top-40)}
   else{
-    board(m,{...s,tap:s.ans!==undefined?s.cand:[]});
-    $('say').innerHTML=`<h2>${s.h}</h2>${s.eq?`<div class="eq ${s.sm?'sm':''}">${s.eq}</div>`:''}${s.cmp?cmp(s.cmp,'枚'):s.stat?cmp(stat(),'張'):''}${s.t?`<p>${nb(s.t)}</p>`:''}${s.bars?`<div class="bars">${BARS.map(([a,r,c])=>`<div><b>${a}</b><div class="n"><i style="background:var(--red);width:${Math.min(100,r/100*70)}%"></i><span>${r.toLocaleString()} 條路${r>1000?'（長到畫不下）':''}</span><i style="background:var(--blue);width:${c/100*70}%"></i><span>${c} 格</span></div></div>`).join('')}</div><p>紅色是一條一條算要算幾條路，藍色是立牌子要算幾格。10×10 有四萬多條路，立牌子只要算 100 格。</p>`:''}${fb?`<p class="fb r">${fb}</p>`:''}`;
+    board(s.map||m,{...s,tap:s.ans!==undefined?s.cand:[]});
+    $('say').innerHTML=`<h2>${s.h}</h2>${s.eq?`<div class="eq ${s.sm?'sm':''}">${s.eq}</div>`:''}${s.cmp?cmp(s.cmp,'枚'):s.stat?cmp(stat(),'張'):s.odds?odds():''}${s.t?`<p>${nb(typeof s.t=='function'?s.t():s.t)}</p>`:''}${s.pick?`<div class="row">${s.pick.map(x=>`<button data-g="${x}">${x}</button>`).join('')}</div>`:''}${s.bars?`<div class="bars">${BARS.map(([a,r,c])=>`<div><b>${a}</b><div class="n"><i style="background:var(--red);width:${Math.min(100,r/100*70)}%"></i><span>${r.toLocaleString()} 條路${r>1000?'（長到畫不下）':''}</span><i style="background:var(--blue);width:${c/100*70}%"></i><span>${c} 格</span></div></div>`).join('')}</div><p>紅色是一條一條算要算幾條路，藍色是立牌子要算幾格。10×10 有四萬多條路，立牌子只要算 100 格。</p>`:''}${fb?`<p class="fb r">${fb}</p>`:''}`;
   }
-  $('ctl').innerHTML=`<button id="prev" ${k?'':'disabled style="visibility:hidden"'}>上一步</button><span id="cnt">${k+1} / ${S.length}</span><button id="next" class="main">${last?'換你挑戰':s.ans!==undefined?'公布答案':'下一步'}</button>`;
+  $('ctl').innerHTML=`<button id="prev" ${k?'':'disabled style="visibility:hidden"'}>上一步</button><span id="cnt">${k+1} / ${S.length}</span><button id="next" class="main">${last?'換你挑戰':s.ans!==undefined||s.pick?'公布答案':'下一步'}</button>`;
 }
 function game(){
   const g=G[lv]||(G[lv]=newMap(lv+2)),{m,p}=g,n=m.n,c=p[p.length-1],sum=total(m,p),end=c==n*n-1;
   const tap=g.done||end?[]:[c%n<n-1?c+1:-1,c+n<n*n?c+n:-1].filter(v=>v>0);
   board(m,g.done==2?{shown:range(0,n*n),routes:[[m.p,'red']],bot:n*n-1}:{routes:[[p,g.done?'red':'blue']],bot:c,tap,cand:tap});
-  $('say').innerHTML=`<h2>${g.done==1?'成功，這就是最多的！':g.done==2?'這條路拿最多':end?'到了，但還有更好的路':'點藍色格子前進'}</h2><div class="eq">${g.done==2?adds(m,m.p):p.length>1?adds(m,p):'目前 0'}</div><p>${g.done==1?(g.got?`拿到 ${g.got} 顆星。換一張地圖，再試一次。`:'走對了！不過這一題看過解答，所以沒有星星。換一張地圖再挑戰。'):g.done==2?'看過解答的地圖不能拿星星。從旗子倒著走一遍，看看是不是每一步都往大的牌子退。':end?`再多 ${m.d[n*n-1]-sum} 就是最多。按「退一步」換條路，或按「重走」從頭開始。`:'先在紙上算出每一格的牌子，再走走看。第一次就拿到最多，得三顆星；第二次兩顆；之後一顆。'}</p>${g.done&&n>2?cmp([['貪婪演算法（只看一步）',total(m,walk(m,1))],['看兩步',total(m,walk(m,2))],['立牌子',m.d[n*n-1]]],'枚'):''}<div class="row"><label for="num">題號</label><input id="num" inputmode="numeric" maxlength="4" autocomplete="off" value="${g.num}" aria-describedby="numerr"><button id="load">換成這一題</button></div><p id="numerr" class="tip" aria-live="polite">輸入一樣的題號，就會出現一樣的地圖。</p>`;
+  $('say').innerHTML=`<h2>${g.done==1?'成功，這就是最多的！':g.done==2?'這條路拿最多':end?'到了，但還有更好的路':'點藍色格子前進'}</h2><div class="eq">${g.done==2?adds(m,m.p):p.length>1?adds(m,p):'目前 0'}</div><p>${g.done==1?(g.got?`拿到 ${g.got} 顆星。換一張地圖，再試一次。`:'走對了！不過這一題看過解答，所以沒有星星。換一張地圖再挑戰。'):g.done==2?'看過解答的地圖不能拿星星。從旗子倒著走一遍，看看是不是每一步都往大的牌子退。':end?`再多 ${m.d[n*n-1]-sum} 就是最多。按「退一步」換條路，或按「重走」從頭開始。`:'先在紙上算出每一格的牌子，再走走看。第一次就拿到最多，得三顆星；第二次兩顆；之後一顆。'}</p>${g.done&&n>2?cmp([['貪婪演算法（只看一步）',total(m,walk(m,1))],['看兩步',total(m,walk(m,2))],['立牌子',m.d[n*n-1]]],'枚')+'<p class="tip">這裡的題目都特別挑過，只看一步一定拿不到最多。</p>':''}<div class="row"><label for="num">題號</label><input id="num" inputmode="numeric" maxlength="4" autocomplete="off" value="${g.num}" aria-describedby="numerr"><button id="load">換成這一題</button></div><p id="numerr" class="tip" aria-live="polite">輸入一樣的題號，就會出現一樣的地圖。</p>`;
   $('ctl').innerHTML=g.done?`<button id="fresh" class="main">換一張地圖</button><button id="tocode">寫程式</button>`:`<button id="undo">退一步</button><button id="again">重走</button><button id="show">看解答</button><button id="fresh">換一張地圖</button>`;
 }
 // 寫程式模式：每關一段有空格的積木，執行後和正確答案比對
@@ -530,6 +539,7 @@ $('panel').addEventListener('click',e=>{const id=e.target.closest('button')?.id;
   if(id=='prev')step(-1);if(id=='next')step(1);
   if(id=='undo')undo();if(id=='again'){G[lv].p=[0];draw()}if(id=='show'){G[lv].done=2;rec().s=1;saveRec();draw()}if(id=='fresh'){let k=pick();while(k==G[lv].num)k=pick();setMap(k)}if(id=='load')load();if(id=='skip'){cp[lv]=notes().length;draw()}if(id=='notes'){cp[lv]=0;draw()}if(id=='newq'){setQ(lv,{s:seed(),f:QS[lv].f});draw()}if(id=='up')go(lv+1,0,0);if(id=='tocode')go(lv,2);
   if(id=='exec')exec();if(id=='reset'){SL[lv]=[...CODE[lv].init];RES[lv]=null;draw()}if(id=='try'){const g=solve(mk(free[0],free[1],Math.random()*1e9|0));RES[3].t.push({m:g,...judge(3,g)});RES[3].k=RES[3].t.length-1;draw()}
+  const gb=e.target.closest('[data-g]');if(gb){guess=gb.dataset.g;step(1)}
   const pt=e.target.closest('#chap button');if(pt){stop();fb='';run=1;pos[lv]=+pt.dataset.p;draw()}
   const ch=e.target.closest('.chip');if(ch){RES[lv].k=+ch.dataset.t;draw()}
   if(id=='one'){stop();run=run<25?run+1:1;draw()}
